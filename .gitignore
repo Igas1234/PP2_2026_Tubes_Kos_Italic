@@ -1,0 +1,19 @@
+# Hasil compile & build
+source/bin/
+out/
+*.class
+
+# Konfigurasi lokal (berisi kredensial database)
+config/db.properties
+
+# File sistem Windows
+Thumbs.db
+desktop.ini
+
+# Pengaturan editor: abaikan isi .vscode, KECUALI settings.json proyek
+# (supaya teman bisa langsung membuka folder source/ di VS Code)
+**/.vscode/*
+!source/.vscode/settings.json
+
+dist/*.jar
+dist/lib/
