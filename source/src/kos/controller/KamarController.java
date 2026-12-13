@@ -71,6 +71,9 @@ public class KamarController {
             if (kamarDao.punyaSewaAktif(kamar.getIdKamar())) {
                 throw new ValidasiException("Kamar masih punya sewa aktif; selesaikan sewanya dulu.");
             }
+            if (kamarDao.punyaPerbaikanBerjalan(kamar.getIdKamar())) {
+                 throw new ValidasiException("Kamar masih dalam perbaikan; selesaikan perbaikannya dulu.");
+            }
         }
         kamarDao.update(kamar);
     }
