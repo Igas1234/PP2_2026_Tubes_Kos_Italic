@@ -20,4 +20,7 @@ public interface KamarDao extends Dao<Kamar, Integer> {
 
     /** true jika kamar masih punya sewa berstatus 'aktif'. */
     boolean punyaSewaAktif(int idKamar) throws SQLException;
+    
+    /** true jika kamar masih punya perbaikan yang belum selesai (tanggal_selesai NULL). */
+    boolean punyaPerbaikanBerjalan(int idKamar) throws SQLException;
 }

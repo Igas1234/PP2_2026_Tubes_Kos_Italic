@@ -34,7 +34,11 @@ public class KamarDaoImpl implements KamarDao {
             "SELECT COUNT(*) FROM kamar WHERE nomor_kamar = ? AND id_kamar <> ?";
     private static final String SQL_SEWA_AKTIF =
             "SELECT COUNT(*) FROM sewa WHERE id_kamar = ? AND status = 'aktif'";
-
+    private static final String SQL_PERBAIKAN_BERJALAN =
+            "SELECT COUNT(*) FROM perbaikan pb "
+            + "JOIN keluhan kl ON kl.id_keluhan = pb.id_keluhan "
+            + "JOIN sewa s ON s.id_sewa = kl.id_sewa "
+            + "WHERE s.id_kamar = ? AND pb.tanggal_selesai IS NULL";
     @Override
     public List<Kamar> findAll() throws SQLException {
         try (Connection conn = Koneksi.getConnection();
@@ -118,6 +122,17 @@ public class KamarDaoImpl implements KamarDao {
     public boolean punyaSewaAktif(int idKamar) throws SQLException {
         try (Connection conn = Koneksi.getConnection();
              PreparedStatement ps = conn.prepareStatement(SQL_SEWA_AKTIF)) {
+            ps.setInt(1, idKamar);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() && rs.getInt(1) > 0;
+            }
+        }
+    }
+
+    @Override
+    public boolean punyaPerbaikanBerjalan(int idKamar) throws SQLException {
+        try (Connection conn = Koneksi.getConnection();
+             PreparedStatement ps = conn.prepareStatement(SQL_PERBAIKAN_BERJALAN)) {
             ps.setInt(1, idKamar);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() && rs.getInt(1) > 0;
