@@ -39,7 +39,7 @@ public class LoginForm extends JFrame {
     private final JLabel lblStatus = new JLabel(" ");
 
     public LoginForm() {
-        super("Login - Kos Griya Asri");
+        super("Login - Kosan Italic");
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         setResizable(false);
         bangunTampilan();
@@ -56,7 +56,7 @@ public class LoginForm extends JFrame {
         JPanel header = new JPanel(new BorderLayout());
         header.setBackground(Tema.PRIMER);
         Tema.padding(header, 18, 20, 18, 20);
-        JLabel judul = new JLabel("Kos Griya Asri");
+        JLabel judul = new JLabel("Kosan Italic");
         judul.setFont(Tema.FONT_JUDUL);
         judul.setForeground(Tema.PUTIH);
         JLabel sub = new JLabel("Sistem Manajemen Kos");

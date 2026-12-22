@@ -1,20 +1,20 @@
 # PP2_2026_Tubes_Italic
 
-Aplikasi desktop **Manajemen Kos "Griya Asri"** — Proyek Akhir Praktikum Pemrograman II.
+Aplikasi desktop **Manajemen Kos "Kosan Italic"** — Proyek Akhir Praktikum Pemrograman II.
 Java Swing + MySQL (Laragon) + MySQL Connector/J, arsitektur **MVC + DAO**, tanpa Maven/Gradle.
 
 ## Struktur folder
 
 ```
-database/   schema.sql (struktur), data_uji.sql (data uji), kos_db.sql (versi gabungan lama)
+database/   schema.sql (struktur), data_uji.sql (data uji), PENJELASAN_DB.md (desain + ERD)
 config/     db.properties.example  -> salin menjadi db.properties (tidak di-commit)
 source/     proyek Java VS Code "No build tools"
   src/        kode sumber (package kos.*)
   lib/        mysql-connector-j-9.5.0.jar
   bin/        hasil compile (di-ignore)
-  build.bat   compile + buat dist/KosGriyaAsri.jar
+  build.bat   compile + buat dist/KosanItalic.jar
 dokumen/    dokumen proyek (PENJELASAN_ARSITEKTUR.md, laporan, dll.)
-dist/       hasil build: KosGriyaAsri.jar + lib/
+dist/       hasil build: KosanItalic.jar + lib/
 ```
 
 ## Persiapan (sekali saja)
@@ -45,10 +45,10 @@ cd source
 build.bat
 ```
 
-Hasilnya `dist/KosGriyaAsri.jar`, dan driver ikut disalin ke `dist/lib/`. Untuk menjalankan:
+Hasilnya `dist/KosanItalic.jar`, dan driver ikut disalin ke `dist/lib/`. Untuk menjalankan:
 
 ```
-java -jar dist\KosGriyaAsri.jar
+java -jar dist\KosanItalic.jar
 ```
 
 atau klik dua kali file jar-nya. Aplikasi mencari `config/db.properties` di folder kerja,

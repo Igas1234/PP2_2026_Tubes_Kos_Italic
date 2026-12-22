@@ -1,6 +1,6 @@
 @echo off
 rem =====================================================================
-rem  build.bat - compile proyek Kos Griya Asri dan membuat dist\KosGriyaAsri.jar
+rem  build.bat - compile proyek Kosan Italic dan membuat dist\KosanItalic.jar
 rem  Syarat: JDK 17+ (javac dan jar ada di PATH). Tanpa Maven/Gradle.
 rem  Cara pakai: klik dua kali, atau dari terminal:  cd source  lalu  build.bat
 rem =====================================================================
@@ -10,7 +10,7 @@ rem Pindah ke folder tempat build.bat berada (folder source\)
 cd /d "%~dp0"
 
 set "DIST=..\dist"
-set "JAR_NAME=KosGriyaAsri.jar"
+set "JAR_NAME=KosanItalic.jar"
 set "TMP_DIR=%TEMP%\kos_build_%RANDOM%"
 
 where javac >nul 2>nul || (echo [GAGAL] javac tidak ditemukan. Pasang JDK dan tambahkan ke PATH. & goto :gagal)

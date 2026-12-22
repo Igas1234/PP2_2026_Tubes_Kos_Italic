@@ -1,6 +1,6 @@
 -- =====================================================================
 --  schema.sql
---  Struktur database Manajemen Kos "Griya Asri"
+--  Struktur database Manajemen Kos "Kosan Italic"
 --  Proyek Akhir Praktikum Pemrograman II (Java Swing + MySQL / Laragon)
 --
 --  Target  : MySQL 8.0.16+ (CHECK constraint aktif), engine InnoDB
@@ -8,7 +8,6 @@
 --  Urutan import:
 --    1. schema.sql     (file ini)  -> membuat/mengosongkan struktur
 --    2. data_uji.sql               -> mengisi data uji
---  Hasil 1+2 sama persis dengan kos_db.sql (versi gabungan lama).
 --
 --  PERHATIAN: file ini men-DROP semua tabel kos_db (data hilang).
 --

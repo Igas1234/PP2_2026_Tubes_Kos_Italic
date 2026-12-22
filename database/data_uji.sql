@@ -1,6 +1,6 @@
 -- =====================================================================
 --  data_uji.sql
---  Data uji (sintetis / fiktif) Manajemen Kos "Griya Asri"
+--  Data uji (sintetis / fiktif) Manajemen Kos "Kosan Italic"
 --
 --  Import SETELAH schema.sql (tabel harus sudah ada dan masih kosong).
 --  Hanya berisi INSERT. Urutan INSERT mengikuti urutan foreign key
@@ -22,7 +22,7 @@ SET NAMES utf8mb4;
 --   username: pengelola  password: pengelola123  role: pengelola
 -- Hash = SHA-256 hex lowercase, sama dengan hasil MessageDigest SHA-256 di Java.
 INSERT INTO `pengguna` (`id_pengguna`, `username`, `password_hash`, `nama_lengkap`, `role`, `aktif`) VALUES
-(1, 'admin',     SHA2('admin123', 256),     'Administrator Griya Asri', 'admin',     1),
+(1, 'admin',     SHA2('admin123', 256),     'Administrator Kosan Italic', 'admin',     1),
 (2, 'pengelola', SHA2('pengelola123', 256), 'Rina Pengelola',           'pengelola', 1);
 
 INSERT INTO `tipe_kamar` (`id_tipe`, `nama_tipe`, `harga_bulanan`, `fasilitas`) VALUES

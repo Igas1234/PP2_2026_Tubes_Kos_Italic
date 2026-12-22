@@ -1,9 +1,9 @@
-# Penjelasan Desain Database `kos_db` — Manajemen Kos "Griya Asri"
+# Penjelasan Desain Database `kos_db` — Manajemen Kos "Kosan Italic"
 
-Dokumen ini menjelaskan isi `kos_db.sql` supaya desainnya bisa dipahami dan dipresentasikan.
+Dokumen ini menjelaskan isi `schema.sql` (struktur) dan `data_uji.sql` (data uji) supaya desainnya bisa dipahami dan dipresentasikan.
 
 - **DBMS:** MySQL 8.0 (Laragon). Semua tabel memakai **InnoDB** karena hanya InnoDB yang mendukung *foreign key* dan transaksi.
-- **Cara import:** phpMyAdmin → Import → pilih `kos_db.sql` → Go. Database `kos_db` dibuat otomatis. File ini boleh di-import ulang kapan saja; semua tabel di-*drop* lalu dibuat lagi.
+- **Cara import:** phpMyAdmin → Import → pilih `schema.sql` → Go, lalu ulangi dengan `data_uji.sql`. Database `kos_db` dibuat otomatis oleh `schema.sql`. Keduanya boleh di-import ulang kapan saja dengan urutan yang sama; `schema.sql` men-*drop* semua tabel lalu membuatnya lagi.
 - **Tanggal acuan data uji:** 5 Desember 2026.
 - **Akun login dummy:** `admin` / `admin123` (role admin) dan `pengelola` / `pengelola123` (role pengelola).
 
@@ -27,6 +27,124 @@ tipe_kamar 1──N kamar 1──N sewa N──1 penghuni
                   │            │         └──1──N pembayaran N──1 pengguna
                   │            └──1──N keluhan 1──N perbaikan N──1 pengguna
 ```
+
+### ERD (Entity Relationship Diagram)
+
+Diagram di bawah ditulis dengan **Mermaid**. Diagram ini tampil sebagai gambar di GitHub, di VS Code (dengan ekstensi *Markdown Preview Mermaid Support*), atau bisa ditempel ke [mermaid.live](https://mermaid.live) untuk diekspor ke PNG/SVG.
+
+Cara membaca garis relasi: `||` = tepat satu, `o{` = nol atau banyak. Contohnya `tipe_kamar ||--o{ kamar` berarti satu tipe kamar dimiliki nol atau banyak kamar, dan setiap kamar punya tepat satu tipe.
+
+```mermaid
+erDiagram
+    tipe_kamar ||--o{ kamar          : "memiliki"
+    kamar      ||--o{ sewa           : "disewa dalam"
+    penghuni   ||--o{ sewa           : "menyewa"
+    pengguna   ||--o{ sewa           : "memproses"
+    sewa       ||--o{ tagihan        : "ditagih lewat"
+    tagihan    ||--o{ detail_tagihan : "berisi"
+    tagihan    ||--o{ pembayaran     : "dibayar lewat"
+    pengguna   ||--o{ pembayaran     : "menerima"
+    sewa       ||--o{ keluhan        : "melaporkan"
+    keluhan    ||--o{ perbaikan      : "ditangani lewat"
+    pengguna   ||--o{ perbaikan      : "mengerjakan"
+
+    pengguna {
+        int       id_pengguna   PK
+        varchar   username      UK
+        varchar   password_hash
+        varchar   nama_lengkap
+        enum      role          "admin | pengelola"
+        tinyint   aktif
+        timestamp created_at
+    }
+
+    tipe_kamar {
+        int     id_tipe       PK
+        varchar nama_tipe     UK
+        decimal harga_bulanan
+        text    fasilitas
+    }
+
+    kamar {
+        int     id_kamar    PK
+        varchar nomor_kamar UK
+        int     id_tipe     FK
+        int     lantai
+        enum    status      "kosong | terisi | perbaikan"
+    }
+
+    penghuni {
+        int     id_penghuni    PK
+        char    nik            UK
+        varchar nama
+        varchar no_hp
+        varchar email          UK "boleh NULL"
+        varchar alamat_asal
+        date    tanggal_daftar
+    }
+
+    sewa {
+        int     id_sewa         PK
+        int     id_penghuni     FK
+        int     id_kamar        FK
+        int     id_pengguna     FK
+        date    tanggal_mulai
+        date    tanggal_selesai "NULL = masih aktif"
+        decimal harga_sewa      "salinan harga tipe"
+        enum    status          "aktif | selesai"
+    }
+
+    tagihan {
+        int     id_tagihan     PK
+        varchar no_tagihan     UK "TGH-YYYYMM-0001"
+        int     id_sewa        FK "UK bersama periode"
+        date    periode        "selalu tanggal 1"
+        date    tanggal_terbit
+        date    jatuh_tempo
+        decimal total          "SUM detail_tagihan"
+        enum    status         "belum_lunas | cicil | lunas"
+    }
+
+    detail_tagihan {
+        int     id_detail  PK
+        int     id_tagihan FK
+        enum    jenis      "sewa | listrik | air | laundry | denda | lainnya"
+        varchar keterangan
+        decimal jumlah
+    }
+
+    pembayaran {
+        int     id_pembayaran PK
+        varchar no_pembayaran UK "BYR-YYYYMMDD-0001"
+        int     id_tagihan    FK
+        int     id_pengguna   FK
+        date    tanggal_bayar
+        decimal jumlah_bayar  "> 0"
+        enum    metode        "tunai | transfer"
+        varchar keterangan
+    }
+
+    keluhan {
+        int  id_keluhan    PK
+        int  id_sewa       FK
+        date tanggal_lapor
+        text deskripsi
+        enum prioritas     "rendah | sedang | tinggi"
+        enum status        "baru | diproses | selesai"
+    }
+
+    perbaikan {
+        int     id_perbaikan    PK
+        int     id_keluhan      FK
+        int     id_pengguna     FK
+        date    tanggal_mulai
+        date    tanggal_selesai "NULL = masih berjalan"
+        text    tindakan
+        decimal biaya
+    }
+```
+
+Keterangan: **PK** = *primary key*, **FK** = *foreign key*, **UK** = *unique key*. Semua kolom uang bertipe `DECIMAL(12,2)`; detail tipe data, CHECK, dan index lengkap ada di `schema.sql`.
 
 ---
 
