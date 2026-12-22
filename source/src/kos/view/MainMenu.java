@@ -4,6 +4,7 @@ import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Component;
 import java.awt.Dimension;
+import java.awt.Toolkit;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -38,12 +39,17 @@ public class MainMenu extends JFrame {
     private final List<JButton> tombolMenu = new ArrayList<>();
     /** Halaman dibuat saat pertama kali dibuka (lazy), lalu disimpan. */
     private final Map<String, Component> halamanDibuat = new LinkedHashMap<>();
+    /** Disimpan supaya timer-nya bisa dihentikan saat logout. */
+    private DashboardPanel dashboard;
 
     public MainMenu(Pengguna pengguna) {
-        super("Kos Griya Asri - " + pengguna.getNamaLengkap());
+        super("Kosan Italic - " + pengguna.getNamaLengkap());
         this.pengguna = pengguna;
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         setMinimumSize(new Dimension(960, 600));
+        // Ukuran awal lebih besar supaya grafik Dashboard lega, tapi tidak melebihi layar.
+        Dimension layar = Toolkit.getDefaultToolkit().getScreenSize();
+        setSize(Math.min(1360, layar.width - 40), Math.min(820, layar.height - 60));
         bangunTampilan();
         setLocationRelativeTo(null);
     }
@@ -54,7 +60,7 @@ public class MainMenu extends JFrame {
         sidebar.setBackground(Tema.SIDEBAR);
         sidebar.setPreferredSize(new Dimension(220, 0));
 
-        JLabel logo = new JLabel("Griya Asri");
+        JLabel logo = new JLabel("Kosan Italic");
         logo.setFont(Tema.FONT_SUBJUDUL);
         logo.setForeground(Tema.PUTIH);
         Tema.padding(logo, 20, 20, 4, 20);
@@ -125,16 +131,8 @@ public class MainMenu extends JFrame {
     }
 
     private Component halamanDashboard() {
-        JPanel panel = new JPanel(new BorderLayout());
-        panel.setBackground(Tema.LATAR);
-        Tema.padding(panel, 24, 24, 24, 24);
-        panel.add(Tema.labelJudul("Selamat datang, " + pengguna.getNamaLengkap()), BorderLayout.NORTH);
-        JLabel isi = new JLabel("<html>Pilih menu di sebelah kiri untuk mulai bekerja.<br>"
-                + "Login sebagai <b>" + pengguna.getRole() + "</b>.</html>");
-        isi.setVerticalAlignment(SwingConstants.TOP);
-        Tema.padding(isi, 12, 0, 0, 0);
-        panel.add(isi, BorderLayout.CENTER);
-        return panel;
+        dashboard = new DashboardPanel();
+        return dashboard;
     }
 
     /** Halaman sementara untuk menu yang belum dibuat. */
@@ -155,6 +153,9 @@ public class MainMenu extends JFrame {
         int jawab = JOptionPane.showConfirmDialog(this, "Keluar dari aplikasi dan kembali ke login?",
                 "Logout", JOptionPane.YES_NO_OPTION);
         if (jawab == JOptionPane.YES_OPTION) {
+            if (dashboard != null) {
+                dashboard.hentikan(); // hentikan auto-refresh & jam
+            }
             dispose();
             new LoginForm().setVisible(true);
         }

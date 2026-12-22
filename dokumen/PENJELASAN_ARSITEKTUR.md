@@ -1,4 +1,4 @@
-# Penjelasan Arsitektur Aplikasi Kos "Griya Asri"
+# Penjelasan Arsitektur Aplikasi Kos "Kosan Italic"
 
 Dokumen ini menjelaskan kerangka aplikasi supaya bisa dipresentasikan sendiri:
 bagaimana kode disusun (MVC + DAO), fungsi tiap paket dan kelas, letak konsep OOP,
@@ -75,8 +75,8 @@ PP2_2026_Tubes_Kos_Italic/
 ├── database/
 │   ├── schema.sql              CREATE DATABASE + CREATE TABLE + constraint
 │   ├── data_uji.sql            INSERT data uji saja
-│   └── kos_db.sql              versi gabungan lama (hasilnya sama dengan schema + data_uji)
-├── dist/                       hasil build: KosGriyaAsri.jar + lib/
+│   └── PENJELASAN_DB.md        penjelasan desain database + ERD
+├── dist/                       hasil build: KosanItalic.jar + lib/
 ├── dokumen/                    dokumen ini
 └── source/                     proyek VS Code "No build tools"
     ├── .vscode/settings.json   sourcePaths=src, outputPath=bin, referencedLibraries=lib/**/*.jar
@@ -152,13 +152,32 @@ tanpa parameter memakai implementasi JDBC. Karena itu controller bergantung pada
 | `MainMenu` | JFrame utama: sidebar menu di kiri dan isi halaman di kanan (CardLayout). Menu **Tipe Kamar** dan **Pengguna** hanya tampil untuk admin. |
 | `KamarPanel` | Halaman Data Kamar: tabel kamar + filter nomor/status. Ini contoh pola View → Controller → SwingWorker. |
 | `Pesan` | Helper dialog: membuka `ExecutionException` dari SwingWorker lalu menampilkan pesan sesuai jenis error. |
+| `DashboardPanel` | Halaman Dashboard bergaya "command center" (tema gelap): jam, kartu angka, gauge, dan grafik. Data dimuat lewat SwingWorker saat dibuka, tombol **Muat Ulang**, dan otomatis setiap 60 detik (`javax.swing.Timer`, dihentikan saat logout). |
+
+### `kos.view.grafik`: komponen grafik buatan sendiri (tanpa library chart)
+Semua digambar manual dengan `Graphics2D` di `paintComponent` (antialiasing aktif), menerima data
+lewat `setData(...)` lalu `repaint()`, menyesuaikan ukuran saat jendela di-resize, dan menampilkan
+"Belum ada data" jika datanya kosong.
+
+| Kelas | Fungsi |
+|---|---|
+| `KomponenGrafik` | Kelas induk abstrak (Template Method): mengurus antialiasing, ukuran area, dan pesan "Belum ada data". Anak cukup mengisi `isKosong()` dan `gambar(...)`. |
+| `PanelBingkai` | Wadah berbingkai cyan tipis bersudut tegas dengan judul. |
+| `KartuAngka`, `JamDigital` | Angka besar + keterangan; jam digital + tanggal bahasa Indonesia (Timer 1 detik). |
+| `GaugeChart` | Speedometer 240° dengan jarum, zona merah/kuning/hijau, dan animasi jarum. |
+| `AreaChart`, `BarChart`, `DonutChart`, `StackedBarChart` | Grafik garis-area (dengan tooltip), batang, donat + legenda persen, dan batang bertumpuk. |
+| `DaftarAktivitas` | Daftar pembayaran dan keluhan terbaru. |
+| `SumberDataDashboard` | Interface sumber angka Dashboard (method-nya sama dengan `DashboardController`). |
+| `SumberDataContoh` | **Sementara**: angka contoh sesuai data uji, dipakai sampai `DashboardController` selesai. |
+| `SumberDataController` | Meneruskan ke `DashboardController` (baris pemanggilnya masih dikomentari sampai controller ada). |
 
 ### `kos.util`: alat bantu
 | Kelas | Fungsi |
 |---|---|
 | `Koneksi` | Membaca `config/db.properties`, memuat driver, dan membuka koneksi. File dicari di folder kerja, folder induknya, dan sekitar lokasi jar. Jika tidak ketemu, pesan error menyebutkan lokasi mana saja yang sudah dicari. |
 | `HashUtil` | `sha256(teks)` menghasilkan hex huruf kecil 64 karakter, sama dengan `SHA2(teks, 256)` di MySQL. |
-| `Tema` | Warna, font, Nimbus Look and Feel, serta helper gaya tombol, panel, dan judul. |
+| `Tema` | Warna, font, Nimbus Look and Feel, serta helper gaya tombol, panel, dan judul. Konstanta `DASH_*` khusus tema gelap Dashboard. |
+| `FormatAngka` | Format tampilan gaya Indonesia: `rupiah` (Rp1.500.000), `rupiahSingkat` (Rp8,4 jt), `persen` (58,3%). |
 
 ### `kos.report`
 Masih kosong (`package-info.java`). Nanti diisi laporan tunggakan dan pendapatan.
@@ -251,11 +270,11 @@ Yang dikerjakan `build.bat`:
 2. Mengumpulkan semua file `.java` di `src/`, lalu
    `javac -encoding UTF-8 -d bin -cp "lib/*" @daftar-file`.
 3. Membuat manifest berisi `Main-Class: kos.Main` dan `Class-Path: lib/mysql-connector-j-9.5.0.jar`,
-   lalu `jar --create --file ../dist/KosGriyaAsri.jar --manifest ... -C bin .`
+   lalu `jar --create --file ../dist/KosanItalic.jar --manifest ... -C bin .`
 4. Menyalin driver ke `dist/lib/` (karena `Class-Path` di manifest menunjuk ke `lib/` di samping jar).
 
-Jalankan hasilnya dengan `java -jar dist\KosGriyaAsri.jar` atau klik dua kali jar-nya.
-Untuk dikumpulkan, `dist/` harus berisi **KosGriyaAsri.jar dan folder lib/**, ditambah
+Jalankan hasilnya dengan `java -jar dist\KosanItalic.jar` atau klik dua kali jar-nya.
+Untuk dikumpulkan, `dist/` harus berisi **KosanItalic.jar dan folder lib/**, ditambah
 `config/db.properties` di folder induknya (atau di `dist/config/`).
 
 ---
