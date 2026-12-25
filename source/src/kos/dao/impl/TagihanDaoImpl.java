@@ -39,7 +39,8 @@ public class TagihanDaoImpl implements TagihanDao {
     private static final String SQL_FIND_ALL = SELECT_DASAR + "ORDER BY t.periode DESC, t.no_tagihan";
     private static final String SQL_FIND_BY_ID = SELECT_DASAR + "WHERE t.id_tagihan = ?";
     private static final String SQL_CARI = SELECT_DASAR
-            + "WHERE (? IS NULL OR t.periode = ?) AND (? IS NULL OR t.status = ?) "
+            + "WHERE (? = 0 OR YEAR(t.periode) = ?) AND (? = 0 OR MONTH(t.periode) = ?) "
+            + "AND (? IS NULL OR t.status = ?) "
             + "ORDER BY t.periode DESC, t.no_tagihan";
     private static final String SQL_BELUM_LUNAS = SELECT_DASAR
             + "WHERE t.status <> 'lunas' ORDER BY t.jatuh_tempo, t.no_tagihan";
@@ -47,6 +48,8 @@ public class TagihanDaoImpl implements TagihanDao {
             "SELECT COUNT(*) FROM tagihan WHERE id_sewa = ? AND periode = ?";
     private static final String SQL_FIND_SEWA =
             "SELECT id_sewa, tanggal_mulai, harga_sewa, status FROM sewa WHERE id_sewa = ?";
+    private static final String SQL_NOMOR_KAMAR =
+            "SELECT k.nomor_kamar FROM sewa s JOIN kamar k ON k.id_kamar = s.id_kamar WHERE s.id_sewa = ?";
     private static final String SQL_SEWA_TANPA_TAGIHAN =
             "SELECT s.id_sewa FROM sewa s WHERE s.status = 'aktif' "
             + "AND NOT EXISTS (SELECT 1 FROM tagihan t WHERE t.id_sewa = s.id_sewa AND t.periode = ?) "
@@ -103,17 +106,29 @@ public class TagihanDaoImpl implements TagihanDao {
     }
 
     @Override
-    public List<Tagihan> cari(LocalDate periode, String status) throws SQLException {
-        Date tgl = (periode == null) ? null : Date.valueOf(periode);
+    public List<Tagihan> cari(int tahun, int bulan, String status) throws SQLException {
         String filterStatus = (status == null || status.isBlank()) ? null : status;
         try (Connection conn = Koneksi.getConnection();
              PreparedStatement ps = conn.prepareStatement(SQL_CARI)) {
-            ps.setDate(1, tgl);
-            ps.setDate(2, tgl);
-            ps.setString(3, filterStatus);
-            ps.setString(4, filterStatus);
+            ps.setInt(1, tahun);
+            ps.setInt(2, tahun);
+            ps.setInt(3, bulan);
+            ps.setInt(4, bulan);
+            ps.setString(5, filterStatus);
+            ps.setString(6, filterStatus);
             try (ResultSet rs = ps.executeQuery()) {
                 return mapSemua(rs);
+            }
+        }
+    }
+
+    @Override
+    public Optional<String> findNomorKamar(int idSewa) throws SQLException {
+        try (Connection conn = Koneksi.getConnection();
+             PreparedStatement ps = conn.prepareStatement(SQL_NOMOR_KAMAR)) {
+            ps.setInt(1, idSewa);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? Optional.of(rs.getString(1)) : Optional.empty();
             }
         }
     }

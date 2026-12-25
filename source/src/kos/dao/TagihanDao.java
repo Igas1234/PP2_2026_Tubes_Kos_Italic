@@ -16,13 +16,17 @@ public interface TagihanDao extends Dao<Tagihan, Integer> {
     /**
      * Pencarian tagihan.
      *
-     * @param periode tanggal 1 bulan tagihan (null = semua periode)
-     * @param status  belum_lunas/cicil/lunas (null = semua status)
+     * @param tahun  tahun periode (0 = semua tahun)
+     * @param bulan  1-12 (0 = semua bulan pada tahun itu)
+     * @param status belum_lunas/cicil/lunas (null = semua status)
      */
-    List<Tagihan> cari(LocalDate periode, String status) throws SQLException;
+    List<Tagihan> cari(int tahun, int bulan, String status) throws SQLException;
 
     /** Tagihan berstatus belum_lunas atau cicil, urut jatuh tempo. */
     List<Tagihan> findBelumLunas() throws SQLException;
+
+    /** Nomor kamar dari sewa (untuk keterangan baris "Sewa kamar ..."). */
+    Optional<String> findNomorKamar(int idSewa) throws SQLException;
 
     /** true jika sewa sudah punya tagihan pada periode itu. */
     boolean adaTagihan(int idSewa, LocalDate periode) throws SQLException;
