@@ -20,6 +20,8 @@ public class Sewa {
     private LocalDate tanggalSelesai;
     private BigDecimal hargaSewa = BigDecimal.ZERO;
     private String status = STATUS_AKTIF;
+    private String namaPenghuni;
+    private String nomorKamar;
 
     public Sewa() {
     }
@@ -115,5 +117,26 @@ public class Sewa {
 
     public boolean isAktif() {
         return STATUS_AKTIF.equals(status);
+    }
+
+    public String getNamaPenghuni() {
+        return namaPenghuni;
+    }
+
+    public void setNamaPenghuni(String namaPenghuni) {
+        this.namaPenghuni = namaPenghuni;
+    }
+
+    public String getNomorKamar() {
+        return nomorKamar;
+    }
+
+    public void setNomorKamar(String nomorKamar) {
+        this.nomorKamar = nomorKamar;
+    }
+
+    @Override
+    public String toString() {
+        return nomorKamar + " - " + namaPenghuni;
     }
 }
