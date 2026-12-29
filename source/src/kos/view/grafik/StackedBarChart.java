@@ -1,10 +1,8 @@
 package kos.view.grafik;
 
-import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
-import java.awt.GradientPaint;
 import java.awt.Graphics2D;
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
@@ -30,7 +28,7 @@ public class StackedBarChart extends KomponenGrafik {
     /** baris -> (segmen -> nilai). Semua baris memakai urutan segmen yang sama. */
     private final Map<String, Map<String, Double>> data = new LinkedHashMap<>();
     private final List<String> segmen = new ArrayList<>();
-    private Color[] warnaSeri = {Tema.DASH_HIJAU, Tema.DASH_KUNING, Tema.DASH_MERAH};
+    private Color[] warnaSeri = {Tema.DASH_HIJAU, Tema.DASH_ORANYE, Tema.DASH_MERAH};
     private String satuan = "";
 
     /**
@@ -92,7 +90,7 @@ public class StackedBarChart extends KomponenGrafik {
         double tinggiAreaBatang = h - tinggiLegenda - 6;
         int jumlahBaris = data.size();
 
-        g2.setFont(Tema.FONT_DASH_KECIL.deriveFont(12f));
+        g2.setFont(Tema.FONT_DASH_KECIL.deriveFont(Font.BOLD, 12f));
         FontMetrics fm = g2.getFontMetrics();
         int lebarLabelBaris = 0;
         if (jumlahBaris > 1) {
@@ -129,28 +127,24 @@ public class StackedBarChart extends KomponenGrafik {
                 }
                 double lebarSeg = lebar * v / totalBaris;
                 Color warna = warnaSeri[s % warnaSeri.length];
-                g2.setPaint(new GradientPaint(0, (float) y, warna, 0, (float) (y + tinggiBatang),
-                        GrafikUtil.transparan(warna, 110)));
+                g2.setColor(warna);
                 g2.fill(new Rectangle2D.Double(x, y, lebarSeg, tinggiBatang));
 
                 // Persen di dalam segmen jika muat.
                 String persen = FormatAngka.persen(100 * v / totalBaris);
                 if (fm.stringWidth(persen) + 8 < lebarSeg && tinggiBatang >= fm.getAscent() + 2) {
-                    g2.setColor(Tema.DASH_LATAR);
+                    g2.setColor(Tema.DASH_KARTU); // teks putih di atas segmen berwarna
                     GrafikUtil.tulisTengah(g2, persen, x + lebarSeg / 2, y + (tinggiBatang + fm.getAscent()) / 2 - 2);
                 }
                 x += lebarSeg;
             }
-            g2.setStroke(new BasicStroke(1f));
-            g2.setColor(GrafikUtil.transparan(Tema.DASH_CYAN, 110));
-            g2.draw(new Rectangle2D.Double(kiri, y, lebar, tinggiBatang));
             indeks++;
         }
 
         // Legenda: kolom sama lebar.
         double yLeg = h - tinggiLegenda;
         double lebarKolom = (double) w / Math.max(1, jumlahSegmen);
-        Font fAngka = new Font(Tema.NAMA_FONT_ANGKA, Font.BOLD, 12);
+        Font fAngka = Tema.FONT_DASH_ANGKA;
         for (int s = 0; s < jumlahSegmen; s++) {
             double total = 0;
             for (Map<String, Double> isi : data.values()) {
@@ -166,9 +160,9 @@ public class StackedBarChart extends KomponenGrafik {
             g2.setColor(warna);
             GrafikUtil.tulisTengah(g2, angka, x0 + lebarKolom / 2, baselineAngka);
 
-            g2.setFont(Tema.FONT_DASH_KECIL);
-            FontMetrics fk = g2.getFontMetrics();
             String nama = segmen.get(s);
+            g2.setFont(GrafikUtil.fontMuat(g2, Tema.FONT_DASH_KECIL, nama, lebarKolom - 4, 9f));
+            FontMetrics fk = g2.getFontMetrics();
             g2.setColor(Tema.DASH_TEKS_REDUP);
             GrafikUtil.tulisTengah(g2, GrafikUtil.potong(nama, fk, (int) lebarKolom - 4),
                     x0 + lebarKolom / 2, Math.min(h - 2, baselineAngka + fk.getHeight() + 2));

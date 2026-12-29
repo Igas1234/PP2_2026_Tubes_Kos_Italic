@@ -2,7 +2,6 @@ package kos.view.grafik;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
-import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.geom.Arc2D;
@@ -28,7 +27,7 @@ public class DonutChart extends KomponenGrafik {
 
     private final List<String> label = new ArrayList<>();
     private final List<Double> nilai = new ArrayList<>();
-    private Color[] warnaSeri = {Tema.DASH_CYAN, Tema.DASH_HIJAU, Tema.DASH_KUNING, Tema.DASH_MERAH};
+    private Color[] warnaSeri = {Tema.DASH_BIRU, Tema.DASH_HIJAU, Tema.DASH_ORANYE, Tema.DASH_MERAH};
     private String satuan = "";
 
     public void setData(Map<String, ? extends Number> data) {
@@ -132,9 +131,6 @@ public class DonutChart extends KomponenGrafik {
             Color warna = warnaSeri[i % warnaSeri.length];
             Arc2D irisan = new Arc2D.Double(cx - rBusur, cy - rBusur, rBusur * 2, rBusur * 2,
                     mulai - celah / 2, -(sapuan - celah), Arc2D.OPEN);
-            g2.setStroke(new BasicStroke((float) (tebal + 5), BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER));
-            g2.setColor(GrafikUtil.transparan(warna, 45));
-            g2.draw(irisan); // pendar
             g2.setStroke(new BasicStroke((float) tebal, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER));
             g2.setColor(warna);
             g2.draw(irisan);
@@ -144,7 +140,7 @@ public class DonutChart extends KomponenGrafik {
         // Total di tengah.
         String teksTotal = FormatAngka.angka(total);
         double rDalam = rBusur - tebal / 2;
-        g2.setFont(GrafikUtil.fontPas(g2, new Font(Tema.NAMA_FONT_ANGKA, Font.BOLD, 12), teksTotal,
+        g2.setFont(GrafikUtil.fontPas(g2, Tema.FONT_DASH_ANGKA, teksTotal,
                 rDalam * 1.3, rDalam * 0.75, 40f));
         FontMetrics ft = g2.getFontMetrics();
         g2.setColor(Tema.DASH_TEKS);

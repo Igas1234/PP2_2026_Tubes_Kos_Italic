@@ -36,44 +36,35 @@ public final class Tema {
     public static final Font FONT_SUBJUDUL = new Font(NAMA_FONT, Font.BOLD, 16);
 
     // ------------------------------------------------------------------
-    // Tema gelap KHUSUS halaman Dashboard ("command center").
-    // Halaman lain tetap memakai warna terang di atas.
+    // Palet halaman Dashboard (terang, kartu putih). Semua komponen di
+    // kos.view.grafik mengambil warna dari sini, tidak ada warna hard-code.
     // ------------------------------------------------------------------
-    public static final Color DASH_LATAR = new Color(0x040B1F);        // biru tua hampir hitam
-    public static final Color DASH_PANEL = new Color(0x071530);        // isi panel (bawah)
-    public static final Color DASH_PANEL_ATAS = new Color(0x0B2048);   // isi panel (atas, gradasi)
-    public static final Color DASH_BINGKAI = new Color(0x1C7FB0);      // garis bingkai tipis
-    public static final Color DASH_SUDUT = new Color(0x00E5FF);        // aksen sudut bingkai
-    public static final Color DASH_GRID = new Color(0x163259);         // garis bantu grafik
-    public static final Color DASH_TRACK = new Color(0x112850);        // lintasan gauge
-    public static final Color DASH_TEKS = new Color(0xE6F4FF);
-    public static final Color DASH_TEKS_REDUP = new Color(0x7E9CC0);
-    public static final Color DASH_CYAN = new Color(0x00E5FF);
-    public static final Color DASH_HIJAU = new Color(0x2EE6A6);
-    public static final Color DASH_KUNING = new Color(0xFFC940);
-    public static final Color DASH_MERAH = new Color(0xFF4D6A);
+    public static final Color DASH_LATAR = new Color(0xF4F6F9);        // latar area konten
+    public static final Color DASH_KARTU = PUTIH;                      // isi kartu panel
+    public static final Color DASH_GARIS_KARTU = new Color(0xE5E7EB);  // border tipis kartu
+    public static final Color DASH_BAYANGAN = new Color(16, 24, 40, 12); // bayangan halus kartu
+    public static final Color DASH_GRID = new Color(0xEEF0F3);         // garis bantu grafik
+    public static final Color DASH_TRACK = new Color(0xE9ECF1);        // lintasan gauge/donat/batang
+    public static final Color DASH_TEKS = new Color(0x1F2937);         // judul & angka netral
+    public static final Color DASH_TEKS_REDUP = new Color(0x6B7280);   // keterangan & sumbu
+    /** Aksen = warna utama aplikasi (sama dengan sidebar/menu aktif). */
+    public static final Color DASH_AKSEN = PRIMER;
+    public static final Color DASH_HIJAU = new Color(0x16A34A);        // terisi, lunas, selesai
+    public static final Color DASH_ORANYE = new Color(0xD97706);       // cicil, perbaikan, peringatan
+    public static final Color DASH_MERAH = new Color(0xDC2626);        // tunggakan, belum lunas, keluhan baru
+    public static final Color DASH_BIRU = new Color(0x2563EB);         // informasi
+    public static final Color DASH_BADGE_LATAR = new Color(0xFEF3C7);  // badge "DATA CONTOH"
+    public static final Color DASH_BADGE_GARIS = new Color(0xFCD34D);
+    public static final Color DASH_BADGE_TEKS = new Color(0x92400E);
+    /** Radius sudut kartu (px). */
+    public static final int DASH_RADIUS = 12;
 
-    /** Font angka besar & jam (monospace supaya digit tidak "goyang"). */
-    public static final String NAMA_FONT_ANGKA = "Consolas";
-    public static final Font FONT_DASH_JUDUL = new Font(NAMA_FONT, Font.BOLD, 26);
-    public static final Font FONT_DASH_PANEL = new Font(NAMA_FONT, Font.BOLD, 12);
+    public static final Font FONT_DASH_PANEL = new Font(NAMA_FONT, Font.BOLD, 13);
     public static final Font FONT_DASH_KECIL = new Font(NAMA_FONT, Font.PLAIN, 11);
+    /** Dasar font angka besar; ukurannya diatur komponen sesuai ruang. */
+    public static final Font FONT_DASH_ANGKA = new Font(NAMA_FONT, Font.BOLD, 12);
 
     private Tema() {
-    }
-
-    /** Tombol bergaya dashboard gelap: latar transparan, bingkai cyan. */
-    public static void gayaTombolDashboard(JButton tombol) {
-        tombol.setFont(FONT_DASH_PANEL);
-        tombol.setForeground(DASH_CYAN);
-        tombol.setBackground(DASH_PANEL_ATAS);
-        tombol.setContentAreaFilled(false); // lihat catatan Nimbus di gayaTombolSidebar
-        tombol.setOpaque(true);
-        tombol.setFocusPainted(false);
-        tombol.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(DASH_BINGKAI),
-                BorderFactory.createEmptyBorder(5, 14, 5, 14)));
-        tombol.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
     }
 
     /** Memasang Nimbus; jika gagal, tetap memakai Look and Feel bawaan. */

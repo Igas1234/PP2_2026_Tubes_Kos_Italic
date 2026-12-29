@@ -25,6 +25,9 @@ public class JamDigital extends KomponenGrafik {
     private static final DateTimeFormatter FORMAT_JAM = DateTimeFormatter.ofPattern("HH:mm:ss");
     private static final DateTimeFormatter FORMAT_TANGGAL =
             DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", FormatAngka.INDONESIA);
+    /** Dipakai jika format panjang tidak muat (kartu sempit): "Sel, 22 Des 2026". */
+    private static final DateTimeFormatter FORMAT_TANGGAL_PENDEK =
+            DateTimeFormatter.ofPattern("EEE, d MMM yyyy", FormatAngka.INDONESIA);
 
     private final Timer timer = new Timer(1000, e -> repaint());
 
@@ -70,20 +73,21 @@ public class JamDigital extends KomponenGrafik {
         String jam = sekarang.format(FORMAT_JAM);
         String tanggal = sekarang.format(FORMAT_TANGGAL);
 
-        Font fJam = GrafikUtil.fontPas(g2, new Font(Tema.NAMA_FONT_ANGKA, Font.BOLD, 12), jam,
+        Font fJam = GrafikUtil.fontPas(g2, Tema.FONT_DASH_ANGKA, jam,
                 w - 8, h * 0.55, 60f);
         g2.setFont(fJam);
         FontMetrics fm = g2.getFontMetrics();
         int baselineJam = (int) (h * 0.5 + fm.getAscent() * 0.3);
 
-        g2.setColor(GrafikUtil.transparan(Tema.DASH_CYAN, 55));
-        GrafikUtil.tulisTengah(g2, jam, w / 2.0 + 1, baselineJam + 1);
-        g2.setColor(Tema.DASH_CYAN);
+        g2.setColor(Tema.DASH_TEKS);
         GrafikUtil.tulisTengah(g2, jam, w / 2.0, baselineJam);
 
-        Font fTgl = GrafikUtil.fontPas(g2, Tema.FONT_DASH_PANEL, tanggal, w - 8, 14, 14f);
+        if (g2.getFontMetrics(Tema.FONT_BIASA.deriveFont(10f)).stringWidth(tanggal) > w - 16) {
+            tanggal = sekarang.format(FORMAT_TANGGAL_PENDEK);
+        }
+        Font fTgl = GrafikUtil.fontPas(g2, Tema.FONT_BIASA, tanggal, w - 16, 14, 14f);
         g2.setFont(fTgl);
-        g2.setColor(Tema.DASH_TEKS);
+        g2.setColor(Tema.DASH_TEKS_REDUP);
         GrafikUtil.tulisTengah(g2, tanggal, w / 2.0,
                 Math.min(h - 4, baselineJam + g2.getFontMetrics().getHeight() + 6));
     }

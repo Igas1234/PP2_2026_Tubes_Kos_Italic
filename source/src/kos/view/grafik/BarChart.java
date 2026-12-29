@@ -3,10 +3,10 @@ package kos.view.grafik;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.FontMetrics;
-import java.awt.GradientPaint;
 import java.awt.Graphics2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Rectangle2D;
+import java.awt.geom.RoundRectangle2D;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -25,7 +25,7 @@ public class BarChart extends KomponenGrafik {
 
     private final List<String> kategori = new ArrayList<>();
     private final List<Double> nilai = new ArrayList<>();
-    private Color[] warnaSeri = {Tema.DASH_CYAN};
+    private Color[] warnaSeri = {Tema.DASH_AKSEN};
 
     public void setData(Map<String, ? extends Number> data) {
         kategori.clear();
@@ -72,8 +72,7 @@ public class BarChart extends KomponenGrafik {
             return;
         }
 
-        g2.setStroke(new BasicStroke(1f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 1f,
-                new float[] {3f, 3f}, 0f));
+        g2.setStroke(new BasicStroke(1f));
         for (int i = 0; i <= GARIS_BANTU; i++) {
             double y = bawah - (bawah - atas) * i / GARIS_BANTU;
             g2.setColor(Tema.DASH_GRID);
@@ -93,23 +92,27 @@ public class BarChart extends KomponenGrafik {
             double y = bawah - tinggi;
 
             if (tinggi > 0) {
-                g2.setPaint(new GradientPaint(0, (float) y, GrafikUtil.transparan(warna, 220),
-                        0, (float) bawah, GrafikUtil.transparan(warna, 40)));
-                g2.fill(new Rectangle2D.Double(x, y, lebarBatang, tinggi));
+                // Batang warna polos dengan sudut atas sedikit membulat.
+                double rad = Math.min(6, lebarBatang / 3);
                 g2.setColor(warna);
-                g2.draw(new Line2D.Double(x, y, x + lebarBatang, y)); // tutup atas terang
+                g2.fill(new RoundRectangle2D.Double(x, y, lebarBatang, tinggi, rad, rad));
+                if (tinggi > rad) { // bagian bawah tetap bersudut tegas, menempel di garis dasar
+                    g2.fill(new Rectangle2D.Double(x, bawah - rad, lebarBatang, rad));
+                }
             }
 
-            g2.setColor(warna);
-            GrafikUtil.tulisTengah(g2, FormatAngka.angka(v), x + lebarBatang / 2, y - 5);
             g2.setColor(Tema.DASH_TEKS);
-            String teks = GrafikUtil.potong(kategori.get(i), fm, (int) slot - 2);
+            GrafikUtil.tulisTengah(g2, FormatAngka.angka(v), x + lebarBatang / 2, y - 5);
+            g2.setColor(Tema.DASH_TEKS_REDUP);
+            g2.setFont(GrafikUtil.fontMuat(g2, Tema.FONT_DASH_KECIL, kategori.get(i), slot - 2, 9f));
+            String teks = GrafikUtil.potong(kategori.get(i), g2.getFontMetrics(), (int) slot - 2);
             GrafikUtil.tulisTengah(g2, teks, x + lebarBatang / 2, h - 4);
+            g2.setFont(Tema.FONT_DASH_KECIL);
         }
 
         // Garis dasar.
         g2.setStroke(new BasicStroke(1f));
-        g2.setColor(GrafikUtil.transparan(Tema.DASH_CYAN, 120));
+        g2.setColor(Tema.DASH_GARIS_KARTU);
         g2.draw(new Line2D.Double(kiri, bawah, kanan, bawah));
     }
 }

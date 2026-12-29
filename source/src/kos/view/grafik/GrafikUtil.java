@@ -65,6 +65,19 @@ final class GrafikUtil {
         return f;
     }
 
+    /**
+     * Font {@code dasar} yang dikecilkan setengah poin demi setengah poin sampai
+     * teks muat di {@code lebarMaks}, tetapi tidak lebih kecil dari {@code ukuranMin}.
+     * Dipakai sebelum {@link #potong}, supaya label lebih jarang terpotong.
+     */
+    static Font fontMuat(Graphics2D g2, Font dasar, String teks, double lebarMaks, float ukuranMin) {
+        Font f = dasar;
+        while (f.getSize2D() > ukuranMin && g2.getFontMetrics(f).stringWidth(teks) > lebarMaks) {
+            f = f.deriveFont(f.getSize2D() - 0.5f);
+        }
+        return f;
+    }
+
     /** Memotong teks dan menambah "..." jika lebih lebar dari batas. */
     static String potong(String teks, FontMetrics fm, int lebarMaks) {
         if (teks == null) {

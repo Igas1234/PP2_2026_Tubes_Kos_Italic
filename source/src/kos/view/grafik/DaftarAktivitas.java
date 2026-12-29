@@ -66,16 +66,17 @@ public class DaftarAktivitas extends KomponenGrafik {
         for (int i = 0; i < tampil; i++) {
             Item it = item.get(i);
             int y = i * TINGGI_BARIS;
-            Color warna = it.warna() == null ? Tema.DASH_CYAN : it.warna();
+            Color warna = it.warna() == null ? Tema.DASH_BIRU : it.warna();
 
             // Label jenis: kotak bergaris warna.
             g2.setFont(Tema.FONT_DASH_KECIL);
             Rectangle2D kotak = new Rectangle2D.Double(0, y + 7, lebarLabel, 18);
-            g2.setColor(GrafikUtil.transparan(warna, 40));
+            g2.setColor(GrafikUtil.transparan(warna, 28));
             g2.fill(kotak);
             g2.setStroke(new BasicStroke(1f));
-            g2.setColor(warna);
+            g2.setColor(GrafikUtil.transparan(warna, 110));
             g2.draw(kotak);
+            g2.setColor(warna.darker()); // lebih gelap supaya terbaca di latar muda
             GrafikUtil.tulisTengah(g2, it.label(), lebarLabel / 2.0, y + 7 + (18 + fk.getAscent()) / 2.0 - 2);
 
             // Tanggal di kanan.
@@ -88,7 +89,7 @@ public class DaftarAktivitas extends KomponenGrafik {
             // Keterangan (atas) dan subjek (bawah).
             int x = lebarLabel + 10;
             int lebarTeks = w - x - (tanggalMuat ? lebarTanggal + 10 : 2);
-            g2.setFont(Tema.FONT_DASH_PANEL);
+            g2.setFont(Tema.FONT_DASH_PANEL.deriveFont(12f));
             g2.setColor(Tema.DASH_TEKS);
             g2.drawString(GrafikUtil.potong(it.keterangan(), g2.getFontMetrics(), lebarTeks), x, y + 14);
             g2.setFont(Tema.FONT_DASH_KECIL);

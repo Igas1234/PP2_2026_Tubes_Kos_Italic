@@ -23,7 +23,7 @@ public abstract class KomponenGrafik extends JComponent {
     private String pesanKosong = "Belum ada data";
 
     protected KomponenGrafik() {
-        setOpaque(false); // latar digambar PanelBingkai
+        setOpaque(false); // latar digambar PanelKartu
         // Ukuran awal kecil dan seragam supaya GridBagLayout membagi ruang murni
         // berdasarkan bobot (weightx/weighty), bukan berdasarkan isi.
         setPreferredSize(new Dimension(60, 60));

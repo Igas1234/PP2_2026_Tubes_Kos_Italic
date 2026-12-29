@@ -29,7 +29,7 @@ public class AreaChart extends KomponenGrafik {
 
     private final List<String> label = new ArrayList<>();
     private final List<Double> nilai = new ArrayList<>();
-    private Color warna = Tema.DASH_CYAN;
+    private Color warna = Tema.DASH_AKSEN;
     private DoubleFunction<String> formatSumbu = FormatAngka::angka;
     private DoubleFunction<String> formatNilai = FormatAngka::angka;
 
@@ -115,8 +115,7 @@ public class AreaChart extends KomponenGrafik {
         }
 
         // Garis bantu horizontal + label sumbu Y.
-        g2.setStroke(new BasicStroke(1f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 1f,
-                new float[] {3f, 3f}, 0f));
+        g2.setStroke(new BasicStroke(1f));
         for (int i = 0; i <= GARIS_BANTU; i++) {
             double y = bawah - (bawah - atas) * i / GARIS_BANTU;
             g2.setColor(Tema.DASH_GRID);
@@ -148,13 +147,11 @@ public class AreaChart extends KomponenGrafik {
         area.lineTo(xs[n - 1], bawah);
         area.closePath();
 
-        g2.setPaint(new GradientPaint(0, (float) atas, GrafikUtil.transparan(warna, 130),
-                0, (float) bawah, GrafikUtil.transparan(warna, 5)));
+        // Isi area: warna seri yang sangat transparan, memudar ke bawah.
+        g2.setPaint(new GradientPaint(0, (float) atas, GrafikUtil.transparan(warna, 60),
+                0, (float) bawah, GrafikUtil.transparan(warna, 0)));
         g2.fill(area);
 
-        g2.setStroke(new BasicStroke(5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g2.setColor(GrafikUtil.transparan(warna, 50));
-        g2.draw(garis); // pendar
         g2.setStroke(new BasicStroke(2.2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g2.setColor(warna);
         g2.draw(garis);
@@ -169,7 +166,7 @@ public class AreaChart extends KomponenGrafik {
         g2.setStroke(new BasicStroke(2f));
         for (int i = 0; i < n; i++) {
             Ellipse2D titik = new Ellipse2D.Double(xs[i] - 3.5, ys[i] - 3.5, 7, 7);
-            g2.setColor(Tema.DASH_PANEL);
+            g2.setColor(Tema.DASH_KARTU);
             g2.fill(titik);
             g2.setColor(warna);
             g2.draw(titik);
@@ -186,7 +183,7 @@ public class AreaChart extends KomponenGrafik {
         double xTeks = Math.min(xs[n - 1] - fb.stringWidth(akhir) / 2.0, kanan - fb.stringWidth(akhir));
         xTeks = Math.max(kiri, xTeks);
         double yTeks = Math.max(fb.getAscent() + 2, ys[n - 1] - 10);
-        g2.setColor(GrafikUtil.transparan(Tema.DASH_LATAR, 210));
+        g2.setColor(GrafikUtil.transparan(Tema.DASH_KARTU, 230));
         g2.fill(new java.awt.geom.Rectangle2D.Double(xTeks - 4, yTeks - fb.getAscent() - 1,
                 fb.stringWidth(akhir) + 8, fb.getHeight() + 1));
         g2.setColor(Tema.DASH_TEKS);

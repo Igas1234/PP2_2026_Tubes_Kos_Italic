@@ -3,7 +3,6 @@ package kos.view.grafik;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
-import java.awt.GradientPaint;
 import java.awt.Graphics2D;
 import java.util.ArrayList;
 import java.util.List;
@@ -45,11 +44,17 @@ public class KartuAngka extends KomponenGrafik {
 
     @Override
     protected void gambar(Graphics2D g2, int w, int h) {
-        g2.setFont(Tema.FONT_DASH_KECIL.deriveFont(12f));
+        int kiri = 0;
+        int lebar = w - 2;
+        // Font keterangan: 12pt, dikecilkan sampai 10pt jika tiap baris (maks. 2) tidak muat.
+        Font fKet = Tema.FONT_DASH_KECIL.deriveFont(12f);
+        List<String> barisKet = bungkus(keterangan, g2.getFontMetrics(fKet), lebar);
+        while (fKet.getSize2D() > 10 && adaYangTerpotong(barisKet)) {
+            fKet = fKet.deriveFont(fKet.getSize2D() - 0.5f);
+            barisKet = bungkus(keterangan, g2.getFontMetrics(fKet), lebar);
+        }
+        g2.setFont(fKet);
         FontMetrics fk = g2.getFontMetrics();
-        int kiri = 14;
-        int lebar = w - kiri - 4;
-        List<String> barisKet = bungkus(keterangan, fk, lebar);
         // Angka besar diutamakan: keterangan paling banyak memakai 45% tinggi kartu.
         int barisMuat = (int) (h * 0.45 / fk.getHeight());
         while (barisKet.size() > barisMuat) {
@@ -57,29 +62,31 @@ public class KartuAngka extends KomponenGrafik {
         }
         int tinggiKet = barisKet.size() * fk.getHeight();
 
-        // Garis aksen vertikal di kiri, memudar ke bawah.
-        g2.setPaint(new GradientPaint(0, 0, warna, 0, h, GrafikUtil.transparan(warna, 30)));
-        g2.fillRect(0, 2, 3, h - 4);
-
-        Font fAngka = GrafikUtil.fontPas(g2, new Font(Tema.NAMA_FONT_ANGKA, Font.BOLD, 12), nilai,
+        Font fAngka = GrafikUtil.fontPas(g2, Tema.FONT_DASH_ANGKA, nilai,
                 lebar, (h - tinggiKet) * 0.78, 54f);
         g2.setFont(fAngka);
         FontMetrics fm = g2.getFontMetrics();
         int baseline = (int) ((h - tinggiKet) / 2.0 + fm.getAscent() * 0.38);
 
-        // "Glow" tipis: teks yang sama, transparan, sedikit bergeser.
-        g2.setColor(GrafikUtil.transparan(warna, 60));
-        g2.drawString(nilai, kiri + 1, baseline + 1);
         g2.setColor(warna);
         g2.drawString(nilai, kiri, baseline);
 
-        g2.setFont(Tema.FONT_DASH_KECIL.deriveFont(12f));
+        g2.setFont(fKet);
         g2.setColor(Tema.DASH_TEKS_REDUP);
         int y = h - 5 - (barisKet.size() - 1) * fk.getHeight();
         for (String baris : barisKet) {
             g2.drawString(baris, kiri, y);
             y += fk.getHeight();
         }
+    }
+
+    private static boolean adaYangTerpotong(List<String> baris) {
+        for (String b : baris) {
+            if (b.endsWith("...")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Memecah keterangan per kata menjadi maksimal 2 baris; sisanya dipotong "...". */

@@ -103,7 +103,7 @@ public class GaugeChart extends KomponenGrafik {
         if (mutu < 0.4) {
             return Tema.DASH_MERAH;
         }
-        return mutu < 0.7 ? Tema.DASH_KUNING : Tema.DASH_HIJAU;
+        return mutu < 0.7 ? Tema.DASH_ORANYE : Tema.DASH_HIJAU;
     }
 
     /** Sudut (derajat) untuk rasio 0..1. */
@@ -131,7 +131,7 @@ public class GaugeChart extends KomponenGrafik {
         double[] batas = tinggiBagus ? new double[] {0, 0.4, 0.7, 1} : new double[] {0, 0.3, 0.6, 1};
         for (int i = 0; i < 3; i++) {
             double tengahZona = (batas[i] + batas[i + 1]) / 2;
-            g2.setColor(GrafikUtil.transparan(warnaZona(tengahZona), 150));
+            g2.setColor(GrafikUtil.transparan(warnaZona(tengahZona), 90));
             g2.draw(busur(cx, cy, rZona, batas[i], batas[i + 1]));
         }
 
@@ -155,7 +155,7 @@ public class GaugeChart extends KomponenGrafik {
             double cos = Math.cos(rad);
             double sin = Math.sin(rad);
             g2.setStroke(new BasicStroke(besar ? 1.6f : 1f));
-            g2.setColor(besar ? Tema.DASH_TEKS : Tema.DASH_TEKS_REDUP);
+            g2.setColor(besar ? Tema.DASH_TEKS_REDUP : Tema.DASH_GARIS_KARTU);
             g2.draw(new java.awt.geom.Line2D.Double(
                     cx + cos * rSkalaLuar, cy - sin * rSkalaLuar,
                     cx + cos * (rSkalaLuar - panjang), cy - sin * (rSkalaLuar - panjang)));
@@ -180,22 +180,19 @@ public class GaugeChart extends KomponenGrafik {
         jarum.lineTo(cx - cos * ekor, cy + sin * ekor);                           // ekor
         jarum.lineTo(cx + sin * lebarPangkal, cy + cos * lebarPangkal);           // sisi kanan pangkal
         jarum.closePath();
-        g2.setColor(GrafikUtil.transparan(warnaNilai, 70));
-        g2.setStroke(new BasicStroke(3f));
-        g2.draw(jarum); // pendar
         g2.setColor(Tema.DASH_TEKS);
         g2.fill(jarum);
 
         // Poros jarum.
         double rPoros = Math.max(4, r * 0.08);
-        g2.setColor(Tema.DASH_PANEL);
+        g2.setColor(Tema.DASH_KARTU);
         g2.fill(new Ellipse2D.Double(cx - rPoros, cy - rPoros, rPoros * 2, rPoros * 2));
         g2.setStroke(new BasicStroke(2f));
         g2.setColor(warnaNilai);
         g2.draw(new Ellipse2D.Double(cx - rPoros, cy - rPoros, rPoros * 2, rPoros * 2));
 
         // 6) Teks nilai & keterangan di celah bawah busur.
-        Font fNilai = GrafikUtil.fontPas(g2, new Font(Tema.NAMA_FONT_ANGKA, Font.BOLD, 12), teksNilai,
+        Font fNilai = GrafikUtil.fontPas(g2, Tema.FONT_DASH_ANGKA, teksNilai,
                 r * 1.3, r * 0.34, 34f);
         g2.setFont(fNilai);
         double baselineNilai = cy + Math.max(r * 0.3, rPoros + 4) + g2.getFontMetrics().getAscent() * 0.8;
