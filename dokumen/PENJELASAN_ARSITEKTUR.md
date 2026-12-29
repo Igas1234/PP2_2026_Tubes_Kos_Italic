@@ -152,7 +152,7 @@ tanpa parameter memakai implementasi JDBC. Karena itu controller bergantung pada
 | `MainMenu` | JFrame utama: sidebar menu di kiri dan isi halaman di kanan (CardLayout). Menu **Tipe Kamar** dan **Pengguna** hanya tampil untuk admin. |
 | `KamarPanel` | Halaman Data Kamar: tabel kamar + filter nomor/status. Ini contoh pola View → Controller → SwingWorker. |
 | `Pesan` | Helper dialog: membuka `ExecutionException` dari SwingWorker lalu menampilkan pesan sesuai jenis error. |
-| `DashboardPanel` | Halaman Dashboard bergaya "command center" (tema gelap): jam, kartu angka, gauge, dan grafik. Data dimuat lewat SwingWorker saat dibuka, tombol **Muat Ulang**, dan otomatis setiap 60 detik (`javax.swing.Timer`, dihentikan saat logout). |
+| `DashboardPanel` | Halaman Dashboard bertema terang (kartu putih di latar abu-abu muda): jam, kartu angka, dan grafik. Data dimuat lewat SwingWorker saat dibuka, tombol **Muat Ulang**, dan otomatis setiap 60 detik (`javax.swing.Timer`, dihentikan saat logout). |
 
 ### `kos.view.grafik`: komponen grafik buatan sendiri (tanpa library chart)
 Semua digambar manual dengan `Graphics2D` di `paintComponent` (antialiasing aktif), menerima data
@@ -162,9 +162,9 @@ lewat `setData(...)` lalu `repaint()`, menyesuaikan ukuran saat jendela di-resiz
 | Kelas | Fungsi |
 |---|---|
 | `KomponenGrafik` | Kelas induk abstrak (Template Method): mengurus antialiasing, ukuran area, dan pesan "Belum ada data". Anak cukup mengisi `isKosong()` dan `gambar(...)`. |
-| `PanelBingkai` | Wadah berbingkai cyan tipis bersudut tegas dengan judul. |
+| `PanelKartu` | Wadah kartu putih bersudut membulat dengan border tipis, bayangan halus, dan judul (punya judul pendek untuk kartu sempit). |
 | `KartuAngka`, `JamDigital` | Angka besar + keterangan; jam digital + tanggal bahasa Indonesia (Timer 1 detik). |
-| `GaugeChart` | Speedometer 240° dengan jarum, zona merah/kuning/hijau, dan animasi jarum. |
+| `GaugeChart` | Speedometer 240° dengan jarum, zona merah/kuning/hijau, dan animasi jarum. Saat ini tidak dipakai Dashboard (diganti kartu angka), disimpan sebagai komponen siap pakai. |
 | `AreaChart`, `BarChart`, `DonutChart`, `StackedBarChart` | Grafik garis-area (dengan tooltip), batang, donat + legenda persen, dan batang bertumpuk. |
 | `DaftarAktivitas` | Daftar pembayaran dan keluhan terbaru. |
 | `SumberDataDashboard` | Interface sumber angka Dashboard (method-nya sama dengan `DashboardController`). |
@@ -176,7 +176,7 @@ lewat `setData(...)` lalu `repaint()`, menyesuaikan ukuran saat jendela di-resiz
 |---|---|
 | `Koneksi` | Membaca `config/db.properties`, memuat driver, dan membuka koneksi. File dicari di folder kerja, folder induknya, dan sekitar lokasi jar. Jika tidak ketemu, pesan error menyebutkan lokasi mana saja yang sudah dicari. |
 | `HashUtil` | `sha256(teks)` menghasilkan hex huruf kecil 64 karakter, sama dengan `SHA2(teks, 256)` di MySQL. |
-| `Tema` | Warna, font, Nimbus Look and Feel, serta helper gaya tombol, panel, dan judul. Konstanta `DASH_*` khusus tema gelap Dashboard. |
+| `Tema` | Warna, font, Nimbus Look and Feel, serta helper gaya tombol, panel, dan judul. Konstanta `DASH_*` adalah palet Dashboard (latar, kartu, teks, dan warna arti: hijau, oranye, merah, biru; aksen = warna utama aplikasi). |
 | `FormatAngka` | Format tampilan gaya Indonesia: `rupiah` (Rp1.500.000), `rupiahSingkat` (Rp8,4 jt), `persen` (58,3%). |
 
 ### `kos.report`

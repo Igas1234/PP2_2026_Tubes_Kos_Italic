@@ -1,21 +1,16 @@
 package kos.view;
 
-import java.awt.BasicStroke;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
-import java.awt.GradientPaint;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
+import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.Insets;
 import java.awt.Rectangle;
-import java.awt.RenderingHints;
-import java.awt.geom.Path2D;
 import java.math.BigDecimal;
 import java.time.LocalTime;
 import java.time.YearMonth;
@@ -44,17 +39,16 @@ import kos.view.grafik.AreaChart;
 import kos.view.grafik.BarChart;
 import kos.view.grafik.DaftarAktivitas;
 import kos.view.grafik.DonutChart;
-import kos.view.grafik.GaugeChart;
 import kos.view.grafik.JamDigital;
 import kos.view.grafik.KartuAngka;
 import kos.view.grafik.KomponenGrafik;
-import kos.view.grafik.PanelBingkai;
+import kos.view.grafik.PanelKartu;
 import kos.view.grafik.StackedBarChart;
 import kos.view.grafik.SumberDataContoh;
 import kos.view.grafik.SumberDataDashboard;
 
 /**
- * Halaman Dashboard bergaya "command center" (tema gelap).
+ * Halaman Dashboard: kartu-kartu putih berisi jam, angka ringkas, dan grafik.
  *
  * Alur data: tombol/timer -> {@link #muatData(boolean)} -> SwingWorker memanggil
  * {@link SumberDataDashboard} di thread latar -> hasilnya (satu objek
@@ -88,11 +82,13 @@ public class DashboardPanel extends JPanel {
 
     // Komponen grafik
     private final JamDigital jam = new JamDigital();
+    private final KartuAngka kartuJumlahKamar = new KartuAngka(Tema.DASH_AKSEN);
     private final KartuAngka kartuTerisi = new KartuAngka(Tema.DASH_HIJAU);
-    private final KartuAngka kartuTagihan = new KartuAngka(Tema.DASH_KUNING);
-    private final GaugeChart gaugeHunian = new GaugeChart(true);
-    private final GaugeChart gaugeLunas = new GaugeChart(true);
-    private final GaugeChart gaugeKeluhan = new GaugeChart(false);
+    private final KartuAngka kartuTagihan = new KartuAngka(Tema.DASH_MERAH);
+    // Warna 3 kartu di bawah ini ditentukan dari nilainya (lihat warnaMutu).
+    private final KartuAngka kartuHunian = new KartuAngka(Tema.DASH_TEKS);
+    private final KartuAngka kartuLunas = new KartuAngka(Tema.DASH_TEKS);
+    private final KartuAngka kartuKeluhan = new KartuAngka(Tema.DASH_TEKS);
     private final AreaChart areaPendapatan = new AreaChart();
     private final BarChart barKamar = new BarChart();
     private final DonutChart donutKamar = new DonutChart();
@@ -100,11 +96,10 @@ public class DashboardPanel extends JPanel {
     private final StackedBarChart stackTagihan = new StackedBarChart();
     private final DaftarAktivitas daftarAktivitas = new DaftarAktivitas();
     private final KartuAngka kartuTunggakan = new KartuAngka(Tema.DASH_MERAH);
-    private final KartuAngka kartuPendapatan = new KartuAngka(Tema.DASH_CYAN);
+    private final KartuAngka kartuPendapatan = new KartuAngka(Tema.DASH_BIRU);
 
-    private final PanelBingkai bingkaiLunas = new PanelBingkai("TAGIHAN LUNAS BULAN INI", gaugeLunas);
-    private final PanelBingkai bingkaiStack = new PanelBingkai("TAGIHAN BULAN INI", stackTagihan);
-    private final PanelBingkai bingkaiPendapatan = new PanelBingkai("PENDAPATAN BULAN INI", kartuPendapatan);
+    private final PanelKartu panelStack = new PanelKartu("Tagihan Bulan Ini", stackTagihan);
+    private final PanelKartu panelPendapatan = new PanelKartu("Pendapatan Bulan Ini", kartuPendapatan);
 
     public DashboardPanel() {
         super(new BorderLayout());
@@ -141,15 +136,15 @@ public class DashboardPanel extends JPanel {
     // ------------------------------------------------------------------
 
     private void aturGrafik() {
-        Color[] warnaKamar = {Tema.DASH_CYAN, Tema.DASH_HIJAU, Tema.DASH_KUNING};     // kosong, terisi, perbaikan
-        Color[] warnaKeluhan = {Tema.DASH_MERAH, Tema.DASH_KUNING, Tema.DASH_HIJAU};  // baru, diproses, selesai
+        Color[] warnaKamar = {Tema.DASH_BIRU, Tema.DASH_HIJAU, Tema.DASH_ORANYE};     // kosong, terisi, perbaikan
+        Color[] warnaKeluhan = {Tema.DASH_MERAH, Tema.DASH_ORANYE, Tema.DASH_HIJAU};  // baru, diproses, selesai
         barKamar.setWarnaSeri(warnaKamar);
         donutKamar.setWarnaSeri(warnaKamar);
         donutKamar.setSatuan("kamar");
         barKeluhan.setWarnaSeri(warnaKeluhan);
-        stackTagihan.setWarnaSeri(Tema.DASH_HIJAU, Tema.DASH_KUNING, Tema.DASH_MERAH); // lunas, cicil, belum
+        stackTagihan.setWarnaSeri(Tema.DASH_HIJAU, Tema.DASH_ORANYE, Tema.DASH_MERAH); // lunas, cicil, belum
         stackTagihan.setSatuan("jumlah tagihan");
-        areaPendapatan.setWarna(Tema.DASH_CYAN);
+        areaPendapatan.setWarna(Tema.DASH_AKSEN);
         areaPendapatan.setFormatSumbu(FormatAngka::rupiahSingkat);
         areaPendapatan.setFormatNilai(FormatAngka::rupiah);
 
@@ -158,59 +153,56 @@ public class DashboardPanel extends JPanel {
 
     /** Pesan yang tampil di grafik selama datanya kosong. */
     private void aturPesanKosong(String pesan) {
-        for (KomponenGrafik g : new KomponenGrafik[] {kartuTerisi, kartuTagihan, gaugeHunian, gaugeLunas,
-                gaugeKeluhan, areaPendapatan, barKamar, donutKamar, barKeluhan, stackTagihan,
+        for (KomponenGrafik g : new KomponenGrafik[] {kartuJumlahKamar, kartuTerisi, kartuTagihan, kartuHunian,
+                kartuLunas, kartuKeluhan, areaPendapatan, barKamar, donutKamar, barKeluhan, stackTagihan,
                 daftarAktivitas, kartuTunggakan, kartuPendapatan}) {
             g.setPesanKosong(pesan);
         }
     }
 
     private JComponent buatHeader() {
-        JPanel header = new HeaderDashboard();
-        header.setLayout(new GridLayout(1, 3)); // 3 kolom sama lebar -> judul tepat di tengah
-        header.setBorder(BorderFactory.createEmptyBorder(10, 14, 8, 14));
+        JPanel header = new JPanel(new BorderLayout(12, 0));
+        header.setBackground(Tema.DASH_LATAR);
+        header.setBorder(BorderFactory.createEmptyBorder(18, 22, 10, 22));
 
-        JPanel kiri = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 6));
+        // Kiri: judul halaman seperti halaman lain (Tema.labelJudul) + subjudul.
+        JPanel kiri = new JPanel(new BorderLayout(0, 2));
         kiri.setOpaque(false);
-        Tema.gayaTombolDashboard(btnMuatUlang);
-        btnMuatUlang.setToolTipText("Muat ulang data (otomatis setiap 60 detik)");
-        lblStatus.setFont(Tema.FONT_DASH_KECIL);
+        JLabel sub = new JLabel("Kosan Italic · Pusat pemantauan kos");
+        sub.setFont(Tema.FONT_BIASA);
+        sub.setForeground(Tema.DASH_TEKS_REDUP);
+        sub.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 6)); // ruang cadangan agar huruf akhir tidak terpotong
+        kiri.add(Tema.labelJudul("Dashboard"), BorderLayout.NORTH);
+        kiri.add(sub, BorderLayout.SOUTH);
+
+        // Kanan: badge data contoh, status pembaruan, tombol Muat Ulang.
+        JPanel kanan = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 8));
+        kanan.setOpaque(false);
+        if (sumber.isDataContoh()) {
+            JLabel contoh = new JLabel("DATA CONTOH");
+            contoh.setFont(Tema.FONT_DASH_KECIL.deriveFont(Font.BOLD));
+            contoh.setOpaque(true);
+            contoh.setBackground(Tema.DASH_BADGE_LATAR);
+            contoh.setForeground(Tema.DASH_BADGE_TEKS);
+            contoh.setBorder(BorderFactory.createCompoundBorder(
+                    BorderFactory.createLineBorder(Tema.DASH_BADGE_GARIS),
+                    BorderFactory.createEmptyBorder(2, 8, 2, 8)));
+            contoh.setToolTipText("Angka masih contoh; menunggu DashboardController dari backend.");
+            kanan.add(contoh);
+        }
+        lblStatus.setFont(Tema.FONT_DASH_KECIL.deriveFont(12f));
         lblStatus.setForeground(Tema.DASH_TEKS_REDUP);
         // Lebar tetap supaya teks status tidak terpotong saat berganti isi.
         lblStatus.setPreferredSize(new Dimension(
                 lblStatus.getFontMetrics(lblStatus.getFont()).stringWidth("Gagal memuat data  ") + 4,
                 lblStatus.getFontMetrics(lblStatus.getFont()).getHeight()));
-        kiri.add(btnMuatUlang);
-        kiri.add(lblStatus);
+        Tema.gayaTombolUtama(btnMuatUlang);
+        btnMuatUlang.setToolTipText("Muat ulang data (otomatis setiap 60 detik)");
+        kanan.add(lblStatus);
+        kanan.add(btnMuatUlang);
 
-        JPanel tengah = new JPanel(new BorderLayout());
-        tengah.setOpaque(false);
-        JLabel judul = new JLabel("KOSAN ITALIC", SwingConstants.CENTER);
-        judul.setFont(Tema.FONT_DASH_JUDUL);
-        judul.setForeground(Tema.DASH_TEKS);
-        JLabel sub = new JLabel("PUSAT PEMANTAUAN KOS", SwingConstants.CENTER);
-        sub.setFont(Tema.FONT_DASH_KECIL);
-        sub.setForeground(Tema.DASH_CYAN);
-        tengah.add(judul, BorderLayout.CENTER);
-        tengah.add(sub, BorderLayout.SOUTH);
-
-        JPanel kanan = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 6));
-        kanan.setOpaque(false);
-        if (sumber.isDataContoh()) {
-            JLabel contoh = new JLabel("DATA CONTOH");
-            contoh.setFont(Tema.FONT_DASH_PANEL);
-            contoh.setForeground(Tema.DASH_KUNING);
-            contoh.setBorder(BorderFactory.createCompoundBorder(
-                    BorderFactory.createLineBorder(Tema.DASH_KUNING),
-                    BorderFactory.createEmptyBorder(3, 8, 3, 8)));
-            contoh.setToolTipText("Angka masih contoh; menunggu DashboardController dari backend.");
-            kanan.add(contoh);
-        }
-        // Nama & role pengguna sudah tampil di sidebar MainMenu, jadi tidak diulang di sini.
-
-        header.add(kiri);
-        header.add(tengah);
-        header.add(kanan);
+        header.add(kiri, BorderLayout.WEST);
+        header.add(kanan, BorderLayout.EAST);
         return header;
     }
 
@@ -218,33 +210,34 @@ public class DashboardPanel extends JPanel {
         IsiDashboard isi = new IsiDashboard();
         isi.setLayout(new GridBagLayout());
         isi.setBackground(Tema.DASH_LATAR);
-        isi.setBorder(BorderFactory.createEmptyBorder(0, 9, 9, 9));
+        isi.setBorder(BorderFactory.createEmptyBorder(4, 16, 14, 16));
 
-        // Baris atas: jam, 2 kartu angka, 3 gauge.
+        // Baris atas: jam + 6 kartu angka.
         JPanel atas = baris(
-                sel(new PanelBingkai("WAKTU", jam), 1.35),
-                sel(new PanelBingkai("KAMAR TERISI", kartuTerisi), 1.0),
-                sel(new PanelBingkai("TAGIHAN BELUM LUNAS", kartuTagihan), 1.0),
-                sel(new PanelBingkai("TINGKAT HUNIAN", gaugeHunian), 1.1),
-                sel(bingkaiLunas, 1.1),
-                sel(new PanelBingkai("KELUHAN TERBUKA", gaugeKeluhan), 1.1));
+                sel(new PanelKartu("Waktu", jam), 1.15),
+                sel(new PanelKartu("Jumlah Kamar", kartuJumlahKamar).setJudulPendek("Kamar"), 1.0),
+                sel(new PanelKartu("Kamar Terisi", kartuTerisi).setJudulPendek("Terisi"), 1.0),
+                sel(new PanelKartu("Tingkat Hunian", kartuHunian).setJudulPendek("Hunian"), 1.0),
+                sel(new PanelKartu("Tagihan Belum Lunas", kartuTagihan).setJudulPendek("Belum Lunas"), 1.0),
+                sel(new PanelKartu("Tagihan Lunas Bulan Ini", kartuLunas).setJudulPendek("Lunas Bulan Ini", "Lunas"), 1.0),
+                sel(new PanelKartu("Keluhan Terbuka", kartuKeluhan).setJudulPendek("Keluhan"), 1.0));
 
         // Baris tengah: tren pendapatan + 3 grafik komposisi.
         JPanel tengah = baris(
-                sel(new PanelBingkai("PENDAPATAN 6 BULAN TERAKHIR", areaPendapatan), 2.0),
-                sel(new PanelBingkai("KAMAR PER STATUS", barKamar), 1.05),
-                sel(new PanelBingkai("KOMPOSISI STATUS KAMAR", donutKamar), 1.35),
-                sel(new PanelBingkai("KELUHAN PER STATUS", barKeluhan), 1.05));
+                sel(new PanelKartu("Pendapatan 6 Bulan Terakhir", areaPendapatan).setJudulPendek("Pendapatan 6 Bulan"), 2.0),
+                sel(new PanelKartu("Kamar per Status", barKamar), 1.05),
+                sel(new PanelKartu("Komposisi Status Kamar", donutKamar).setJudulPendek("Komposisi Kamar"), 1.35),
+                sel(new PanelKartu("Keluhan per Status", barKeluhan), 1.05));
 
         // Baris bawah: stacked bar, aktivitas, dua kartu ringkas bertumpuk.
         JPanel kolomKartu = new JPanel(new GridLayout(2, 1, 0, 10));
         kolomKartu.setOpaque(false);
         kolomKartu.setPreferredSize(new Dimension(60, 60));
-        kolomKartu.add(new PanelBingkai("TOTAL TUNGGAKAN", kartuTunggakan));
-        kolomKartu.add(bingkaiPendapatan);
+        kolomKartu.add(new PanelKartu("Total Tunggakan", kartuTunggakan));
+        kolomKartu.add(panelPendapatan);
         JPanel bawah = baris(
-                sel(bingkaiStack, 1.5),
-                sel(new PanelBingkai("AKTIVITAS TERBARU", daftarAktivitas), 2.3),
+                sel(panelStack, 1.5),
+                sel(new PanelKartu("Aktivitas Terbaru", daftarAktivitas), 2.3),
                 sel(kolomKartu, 1.2));
 
         GridBagConstraints gc = new GridBagConstraints();
@@ -380,13 +373,14 @@ public class DashboardPanel extends JPanel {
         int perbaikan = nol(d.kamarPerStatus.get("perbaikan"));
         int totalKamar = kosong + terisi + perbaikan;
 
-        kartuTerisi.setData(String.valueOf(terisi),
-                "dari " + totalKamar + " kamar · " + d.penghuniAktif + " penghuni aktif");
+        kartuJumlahKamar.setData(String.valueOf(totalKamar), kosong + " kosong · " + perbaikan + " perbaikan");
+        kartuTerisi.setData(String.valueOf(terisi), d.penghuniAktif + " penghuni aktif");
         if (totalKamar > 0) {
             double hunian = 100.0 * terisi / totalKamar;
-            gaugeHunian.setData(hunian, 100, FormatAngka.persen(hunian), terisi + " dari " + totalKamar + " kamar");
+            kartuHunian.setWarna(warnaMutu(hunian / 100, true));
+            kartuHunian.setData(FormatAngka.persen(hunian), terisi + " dari " + totalKamar + " kamar");
         } else {
-            gaugeHunian.setData(Double.NaN, 0, null, null);
+            kartuHunian.setData(null, null); // belum ada kamar -> "Belum ada data"
         }
 
         Map<String, Integer> kamar = new LinkedHashMap<>();
@@ -403,10 +397,11 @@ public class DashboardPanel extends JPanel {
         int belum = nol(d.tagihanPerStatus.get("belum_lunas"));
         int totalTagihanBulanIni = lunas + cicil + belum;
         if (totalTagihanBulanIni > 0) {
-            gaugeLunas.setData(d.persenTagihanLunas, 100, FormatAngka.persen(d.persenTagihanLunas),
+            kartuLunas.setWarna(warnaMutu(d.persenTagihanLunas / 100, true));
+            kartuLunas.setData(FormatAngka.persen(d.persenTagihanLunas),
                     lunas + " dari " + totalTagihanBulanIni + " tagihan");
         } else {
-            gaugeLunas.setData(Double.NaN, 0, null, null); // belum ada tagihan terbit bulan ini
+            kartuLunas.setData(null, null); // belum ada tagihan terbit bulan ini
         }
         Map<String, Integer> segmen = new LinkedHashMap<>();
         segmen.put("Lunas", lunas);
@@ -415,14 +410,16 @@ public class DashboardPanel extends JPanel {
         Map<String, Map<String, Integer>> stack = new LinkedHashMap<>();
         stack.put(namaBulan, segmen);
         stackTagihan.setData(stack);
-        bingkaiStack.setKeterangan(namaBulan);
+        panelStack.setKeterangan(namaBulan);
 
         // --- Keluhan ---
         int baru = nol(d.keluhanPerStatus.get("baru"));
         int diproses = nol(d.keluhanPerStatus.get("diproses"));
         int selesai = nol(d.keluhanPerStatus.get("selesai"));
         int totalKeluhan = baru + diproses + selesai;
-        gaugeKeluhan.setData(d.keluhanTerbuka, Math.max(1, totalKeluhan), String.valueOf(d.keluhanTerbuka),
+        kartuKeluhan.setWarna(totalKeluhan == 0 ? Tema.DASH_HIJAU
+                : warnaMutu((double) d.keluhanTerbuka / totalKeluhan, false));
+        kartuKeluhan.setData(String.valueOf(d.keluhanTerbuka),
                 totalKeluhan == 0 ? "belum ada keluhan" : "dari " + totalKeluhan + " keluhan");
         Map<String, Integer> keluhan = new LinkedHashMap<>();
         keluhan.put("Baru", baru);
@@ -452,10 +449,23 @@ public class DashboardPanel extends JPanel {
                 item.add(new DaftarAktivitas.Item(a.getTanggal(), "BAYAR", ket, subjek, Tema.DASH_HIJAU));
             } else {
                 item.add(new DaftarAktivitas.Item(a.getTanggal(), "KELUHAN", nvl(a.getKeterangan()), subjek,
-                        Tema.DASH_KUNING));
+                        Tema.DASH_ORANYE));
             }
         }
         daftarAktivitas.setData(item);
+    }
+
+    /**
+     * Warna angka sesuai mutunya (aturan sama seperti zona GaugeChart):
+     * rasio 0..1; jika {@code tinggiBagus} false, makin tinggi makin buruk.
+     * Mutu < 40% merah, < 70% oranye, sisanya hijau.
+     */
+    private static Color warnaMutu(double rasio, boolean tinggiBagus) {
+        double mutu = tinggiBagus ? rasio : 1 - rasio;
+        if (mutu < 0.4) {
+            return Tema.DASH_MERAH;
+        }
+        return mutu < 0.7 ? Tema.DASH_ORANYE : Tema.DASH_HIJAU;
     }
 
     private static int nol(Integer v) {
@@ -469,55 +479,6 @@ public class DashboardPanel extends JPanel {
     // ------------------------------------------------------------------
     // Komponen pembantu khusus halaman ini
     // ------------------------------------------------------------------
-
-    /** Latar header: garis cyan di bawah dengan "tab" trapesium di tengah (di belakang judul). */
-    private static final class HeaderDashboard extends JPanel {
-        private static final long serialVersionUID = 1L;
-
-        HeaderDashboard() {
-            setOpaque(true);
-            setBackground(Tema.DASH_LATAR);
-        }
-
-        @Override
-        protected void paintComponent(Graphics g) {
-            super.paintComponent(g);
-            Graphics2D g2 = (Graphics2D) g.create();
-            try {
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                int w = getWidth();
-                int h = getHeight();
-                double lebarTab = Math.max(200, Math.min(460, w / 3.0 - 30));
-                double x1 = (w - lebarTab) / 2;
-                double x2 = x1 + lebarTab;
-                double miring = 22;
-
-                Path2D tab = new Path2D.Double();
-                tab.moveTo(x1 - miring, 0);
-                tab.lineTo(x2 + miring, 0);
-                tab.lineTo(x2, h - 4);
-                tab.lineTo(x1, h - 4);
-                tab.closePath();
-                g2.setPaint(new GradientPaint(0, 0, Tema.DASH_PANEL_ATAS, 0, h, Tema.DASH_LATAR));
-                g2.fill(tab);
-
-                g2.setStroke(new BasicStroke(1.5f));
-                g2.setColor(Tema.DASH_CYAN);
-                Path2D garis = new Path2D.Double();
-                garis.moveTo(10, h - 4);
-                garis.lineTo(x1, h - 4);
-                garis.lineTo(x1 - miring, 0);
-                garis.moveTo(x2 + miring, 0);
-                garis.lineTo(x2, h - 4);
-                garis.lineTo(w - 10, h - 4);
-                g2.draw(garis);
-                g2.setStroke(new BasicStroke(3f));
-                g2.draw(new java.awt.geom.Line2D.Double(x1 + 30, h - 4, x2 - 30, h - 4));
-            } finally {
-                g2.dispose();
-            }
-        }
-    }
 
     /**
      * Wadah isi dashboard di dalam JScrollPane. Selama viewport lebih besar dari

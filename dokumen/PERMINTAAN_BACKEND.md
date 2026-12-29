@@ -246,9 +246,9 @@ void selesaikan(Perbaikan perbaikan) throws SQLException;
 
 ### 3.4 Dashboard (halaman: **Dashboard**)
 
-**Tampilan (sudah dibuat front end, `kos.view.DashboardPanel`):** dashboard gelap bergaya "command
-center". Baris atas: jam digital, kartu **Kamar Terisi** dan **Tagihan Belum Lunas**, gauge **Tingkat
-Hunian**, **Tagihan Lunas Bulan Ini**, dan **Keluhan Terbuka**. Baris tengah: grafik area pendapatan
+**Tampilan (sudah dibuat front end, `kos.view.DashboardPanel`):** dashboard bertema terang berisi
+kartu-kartu putih. Baris atas: jam digital dan kartu angka **Jumlah Kamar**, **Kamar Terisi**, **Tingkat
+Hunian** (%), **Tagihan Belum Lunas**, **Tagihan Lunas Bulan Ini** (%), dan **Keluhan Terbuka**. Baris tengah: grafik area pendapatan
 6 bulan, batang kamar per status, donat komposisi kamar, batang keluhan per status. Baris bawah: batang
 bertumpuk tagihan bulan ini, daftar aktivitas terbaru, kartu **Total Tunggakan** dan **Pendapatan Bulan
 Ini**. Data dimuat lewat SwingWorker, tombol Muat Ulang, dan auto-refresh 60 detik.
