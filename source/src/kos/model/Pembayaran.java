@@ -18,6 +18,10 @@ public class Pembayaran {
     private String metode = METODE_TUNAI;
     private String keterangan;
 
+    // Field tampilan (diisi dari JOIN, tidak disimpan ke tabel pembayaran).
+    private String noTagihan;
+    private String namaPetugas;
+
     public Pembayaran() {
     }
 
@@ -108,5 +112,21 @@ public class Pembayaran {
             throw new IllegalArgumentException("Keterangan maksimal 255 karakter.");
         }
         this.keterangan = keterangan;
+    }
+
+    public String getNoTagihan() {
+        return noTagihan;
+    }
+
+    public void setNoTagihan(String noTagihan) {
+        this.noTagihan = noTagihan;
+    }
+
+    public String getNamaPetugas() {
+        return namaPetugas;
+    }
+
+    public void setNamaPetugas(String namaPetugas) {
+        this.namaPetugas = namaPetugas;
     }
 }
