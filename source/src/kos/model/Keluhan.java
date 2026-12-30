@@ -16,6 +16,9 @@ public class Keluhan {
     private String prioritas = "sedang";
     private String status = STATUS_BARU;
 
+    private String namaPenghuni;
+    private String nomorKamar;
+
     public Keluhan() {
     }
 
@@ -84,5 +87,21 @@ public class Keluhan {
             throw new IllegalArgumentException("Status keluhan harus baru, diproses, atau selesai.");
         }
         this.status = status;
+    }
+
+    public String getNamaPenghuni() {
+        return namaPenghuni;
+    }
+
+    public void setNamaPenghuni(String namaPenghuni) {
+        this.namaPenghuni = namaPenghuni;
+    }
+
+    public String getNomorKamar() {
+        return nomorKamar;
+    }
+
+    public void setNomorKamar(String nomorKamar) {
+        this.nomorKamar = nomorKamar;
     }
 }
