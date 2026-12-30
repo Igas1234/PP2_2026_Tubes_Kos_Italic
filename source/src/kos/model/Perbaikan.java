@@ -14,6 +14,8 @@ public class Perbaikan {
     private String tindakan;
     private BigDecimal biaya = BigDecimal.ZERO;
 
+    private String namaPetugas;
+
     public Perbaikan() {
     }
 
@@ -94,5 +96,13 @@ public class Perbaikan {
             throw new IllegalArgumentException("Biaya tidak boleh kosong atau negatif.");
         }
         this.biaya = biaya;
+    }
+
+    public String getNamaPetugas() {
+        return namaPetugas;
+    }
+
+    public void setNamaPetugas(String namaPetugas) {
+        this.namaPetugas = namaPetugas;
     }
 }
