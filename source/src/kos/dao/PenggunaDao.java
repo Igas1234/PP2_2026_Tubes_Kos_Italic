@@ -12,4 +12,8 @@ public interface PenggunaDao extends Dao<Pengguna, Integer> {
      * Password yang dikirim ke sini SUDAH berupa hash SHA-256, bukan teks asli.
      */
     Optional<Pengguna> findByUsernameAndPassword(String username, String passwordHash) throws SQLException;
+
+    boolean isUsernameDipakai(String username, int kecualiIdPengguna) throws SQLException;
+
+    int jumlahAdminAktif() throws SQLException;
 }
