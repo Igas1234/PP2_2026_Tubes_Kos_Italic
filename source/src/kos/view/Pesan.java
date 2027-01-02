@@ -9,20 +9,24 @@ import javax.swing.JOptionPane;
 import kos.controller.ValidasiException;
 
 /** Helper untuk menampilkan pesan/kesalahan secara seragam di semua form. */
-final class Pesan {
+public final class Pesan {
 
     private Pesan() {
     }
 
-    static void info(Component induk, String pesan) {
+    public static void info(Component induk, String pesan) {
         JOptionPane.showMessageDialog(induk, pesan, "Informasi", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    public static void peringatan(Component induk, String pesan) {
+        JOptionPane.showMessageDialog(induk, pesan, "Peringatan", JOptionPane.WARNING_MESSAGE);
     }
 
     /**
      * Menampilkan kesalahan dari SwingWorker. Error dari doInBackground()
      * dibungkus ExecutionException, jadi penyebab aslinya dibuka dulu.
      */
-    static void kesalahan(Component induk, Throwable t) {
+    public static void kesalahan(Component induk, Throwable t) {
         Throwable asli = (t instanceof ExecutionException && t.getCause() != null) ? t.getCause() : t;
         if (asli instanceof ValidasiException || asli instanceof IllegalArgumentException) {
             JOptionPane.showMessageDialog(induk, asli.getMessage(), "Periksa Input", JOptionPane.WARNING_MESSAGE);
