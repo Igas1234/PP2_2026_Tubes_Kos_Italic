@@ -23,6 +23,7 @@ import javax.swing.WindowConstants;
 
 import kos.model.Pengguna;
 import kos.util.Tema;
+import kos.view.komponen.BisaMuatUlang;
 
 /**
  * Jendela utama setelah login: sidebar menu di kiri, isi halaman di kanan
@@ -76,14 +77,14 @@ public class MainMenu extends JFrame {
         menu.put("Dashboard", this::halamanDashboard);
         menu.put("Data Kamar", KamarPanel::new);
         if (pengguna.isAdmin()) {
-            menu.put("Tipe Kamar", () -> halamanSegera("Tipe Kamar"));
+            menu.put("Tipe Kamar", TipeKamarPanel::new);
         }
-        menu.put("Penghuni", () -> halamanSegera("Penghuni"));
-        menu.put("Sewa (Check-in/out)", () -> halamanSegera("Sewa"));
-        menu.put("Tagihan", () -> halamanSegera("Tagihan"));
-        menu.put("Pembayaran", () -> halamanSegera("Pembayaran"));
+        menu.put("Penghuni", PenghuniPanel::new);
+        menu.put("Sewa (Check-in/out)", () -> new SewaPanel(pengguna));
+        menu.put("Tagihan", TagihanPanel::new);
+        menu.put("Pembayaran", () -> new PembayaranPanel(pengguna));
         menu.put("Keluhan & Perbaikan", () -> halamanSegera("Keluhan & Perbaikan"));
-        menu.put("Laporan", () -> halamanSegera("Laporan"));
+        menu.put("Laporan", LaporanPanel::new);
         if (pengguna.isAdmin()) {
             menu.put("Pengguna", () -> halamanSegera("Pengguna"));
         }
@@ -123,6 +124,9 @@ public class MainMenu extends JFrame {
             Component halaman = pembuat.get();
             halamanDibuat.put(nama, halaman);
             konten.add(halaman, nama);
+        } else if (halamanDibuat.get(nama) instanceof BisaMuatUlang daftar) {
+            // Halaman lama dibuka lagi: datanya bisa berubah dari halaman lain (misalnya kamar setelah check-in).
+            daftar.muatUlang();
         }
         kartu.show(konten, nama);
         for (JButton b : tombolMenu) {

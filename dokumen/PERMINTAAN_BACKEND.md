@@ -636,3 +636,48 @@ Pengingat:
 - Nama method, parameter, dan tipe kembalian HARUS sama persis kayak di dokumen, soalnya halamanku langsung manggil itu. Kalau mau ganti, bilang dulu di grup
 Makasih ya!
 ```
+
+---
+
+## 7. Perbedaan kode backend dengan dokumen ini (29 Desember 2026)
+
+Dicatat saat halaman Data Kamar, Tipe Kamar, Penghuni, Sewa, Tagihan, Pembayaran, dan Laporan
+disambungkan ke controller di branch `dev`. Yang dibandingkan hanya controller untuk halaman itu. **Kode backend tidak diubah**; view yang menyesuaikan.
+
+### Sewa (Danny)
+
+| No | Di dokumen (3.2) | Di kode sekarang | Penyesuaian di view |
+|---|---|---|---|
+| 1 | `checkIn` mengembalikan `Sewa` | `void` | Tabel dimuat ulang setelah berhasil; objek sewa baru tidak dipakai. |
+| 2 | `cari`: status `"Semua"`/null = semua, status lain ditolak dengan `ValidasiException` | Hanya null/kosong yang berarti semua. `"Semua"` dicari apa adanya sehingga hasilnya kosong. Status tidak divalidasi. | `SewaPanel` mengubah `"Semua"` menjadi `null`. |
+| 3 | Pelanggaran aturan → `ValidasiException` | `IllegalArgumentException` (controller) dan `IllegalStateException` (DAO), misalnya "Kamar tidak kosong" | `SewaPanel.aturanSewa` mengubah `IllegalStateException` menjadi `ValidasiException` dengan pesan yang sama. |
+| 4 | `tanggalMulai` dan `tanggalSelesai` tidak boleh di masa depan | **Belum dicek** | Dicek di form (`SewaPanel.ambilTanggal`). Sebaiknya tetap ditambahkan di controller. |
+| 5 | `SewaDao.checkIn(Sewa)` | `checkIn(int, int, LocalDate, int)` | Tidak berpengaruh ke view. |
+| 6 | Konstruktor kedua menerima interface DAO | Tidak ada | Tidak berpengaruh ke view. |
+
+### Penghuni (Danny)
+
+| No | Di dokumen (3.1) | Di kode sekarang | Penyesuaian di view |
+|---|---|---|---|
+| 1 | `cari` pada nama, NIK, no HP | Juga mencari di `email` | Tidak ada; hasil bisa sedikit lebih banyak. |
+| 2 | (tidak disebut) | Panjang `nama` (100), `email` (100), `alamat_asal` (255) tidak dicek, sehingga yang muncul pesan SQL | Dicek di form (`PenghuniPanel.batasi`). |
+
+### Kamar dan Tipe Kamar (Yoga)
+
+| No | Di dokumen (4.1, 4.2) | Di kode sekarang | Penyesuaian di view |
+|---|---|---|---|
+| 1 | Tolak perubahan `perbaikan` → `kosong` jika perbaikan masih berjalan | Semua perubahan status ditolak selama ada perbaikan berjalan | Tidak ada; pesan controller ditampilkan apa adanya. |
+| 2 | Kamar baru selalu `kosong` | Sesuai: `tambah` mengabaikan status yang dikirim | Combo Status di form **Tambah** dikunci di `kosong`. |
+| 3 | (tidak disebut) | Batas atas harga `DECIMAL(12,2)` tidak dicek | Dicek di form (`TipeKamarPanel.bacaHarga`). |
+
+### Tagihan, Pembayaran, dan Laporan (Yoga)
+
+Signature semua method **sesuai dokumen** (4.3 sampai 4.5), dan hasil uji laporan di 4.5 cocok. Catatan perilaku:
+
+| No | Di dokumen | Di kode sekarang | Penyesuaian di view |
+|---|---|---|---|
+| 1 | `jatuhTempo` ≥ tanggal terbit (hari ini), default tanggal 10 | Sesuai. Akibatnya, setelah tanggal 10, jatuh tempo default bulan berjalan pasti ditolak. | Form Terbitkan memilih **bulan depan** sebagai periode awal jika tanggal 10 sudah lewat. Periode bulan ini tetap bisa dipilih asal jatuh temponya diubah. |
+| 2 | Biaya tambahan: banyak × tarif | `BiayaTambahan` juga punya konstruktor nominal tetap | Form hanya meminta **Jumlah** (nominal), sesuai permintaan front end terbaru. |
+| 3 | `terbitkanSemua` mengembalikan jumlah tagihan yang dibuat | Sesuai, tetapi sewa yang gagal validasi dilewati tanpa keterangan | Jika hasilnya 0, pesan menjelaskan kemungkinan penyebabnya. |
+| 4 | (tidak disebut) | `cari` juga menerima `tahun = 0` (semua tahun) | Tidak dipakai; filter tahun selalu terisi. |
+| 5 | (tidak disebut) | Ada `LaporanController.totalSisa` dan `totalPendapatan` | Dipakai untuk baris total di layar dan di hasil cetak. |
