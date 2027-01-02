@@ -101,6 +101,30 @@ public class PenggunaDaoImpl implements PenggunaDao {
         }
     }
 
+    @Override
+    public boolean isUsernameDipakai(String username, int kecualiIdPengguna) throws SQLException {
+        try (Connection conn = Koneksi.getConnection();
+             PreparedStatement ps = conn.prepareStatement(
+                     "SELECT 1 FROM pengguna WHERE username = ? AND id_pengguna <> ?")) {
+            ps.setString(1, username);
+            ps.setInt(2, kecualiIdPengguna);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    @Override
+    public int jumlahAdminAktif() throws SQLException {
+        try (Connection conn = Koneksi.getConnection();
+             PreparedStatement ps = conn.prepareStatement(
+                     "SELECT COUNT(*) FROM pengguna WHERE role = 'admin' AND aktif = 1");
+             ResultSet rs = ps.executeQuery()) {
+            rs.next();
+            return rs.getInt(1);
+        }
+    }
+
     /** Mengubah satu baris ResultSet menjadi objek Pengguna. */
     private Pengguna mapRow(ResultSet rs) throws SQLException {
         Pengguna p = new Pengguna();
