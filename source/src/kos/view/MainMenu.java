@@ -16,14 +16,13 @@ import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.SwingConstants;
 import javax.swing.WindowConstants;
 
 import kos.model.Pengguna;
 import kos.util.Tema;
 import kos.view.komponen.BisaMuatUlang;
+import kos.view.komponen.DialogKonfirmasi;
 
 /**
  * Jendela utama setelah login: sidebar menu di kiri, isi halaman di kanan
@@ -83,10 +82,10 @@ public class MainMenu extends JFrame {
         menu.put("Sewa (Check-in/out)", () -> new SewaPanel(pengguna));
         menu.put("Tagihan", TagihanPanel::new);
         menu.put("Pembayaran", () -> new PembayaranPanel(pengguna));
-        menu.put("Keluhan & Perbaikan", () -> halamanSegera("Keluhan & Perbaikan"));
+        menu.put("Keluhan & Perbaikan", () -> new KeluhanPanel(pengguna));
         menu.put("Laporan", LaporanPanel::new);
         if (pengguna.isAdmin()) {
-            menu.put("Pengguna", () -> halamanSegera("Pengguna"));
+            menu.put("Pengguna", () -> new PenggunaPanel(pengguna));
         }
 
         for (Map.Entry<String, Supplier<Component>> item : menu.entrySet()) {
@@ -139,24 +138,8 @@ public class MainMenu extends JFrame {
         return dashboard;
     }
 
-    /** Halaman sementara untuk menu yang belum dibuat. */
-    private Component halamanSegera(String judul) {
-        JPanel panel = new JPanel(new BorderLayout());
-        panel.setBackground(Tema.LATAR);
-        Tema.padding(panel, 24, 24, 24, 24);
-        panel.add(Tema.labelJudul(judul), BorderLayout.NORTH);
-        JLabel isi = new JLabel("Halaman ini akan dibuat pada tahap berikutnya.");
-        isi.setForeground(Tema.TEKS_REDUP);
-        isi.setVerticalAlignment(SwingConstants.TOP);
-        Tema.padding(isi, 12, 0, 0, 0);
-        panel.add(isi, BorderLayout.CENTER);
-        return panel;
-    }
-
     private void logout() {
-        int jawab = JOptionPane.showConfirmDialog(this, "Keluar dari aplikasi dan kembali ke login?",
-                "Logout", JOptionPane.YES_NO_OPTION);
-        if (jawab == JOptionPane.YES_OPTION) {
+        if (DialogKonfirmasi.tanya(this, "Logout", "Keluar dari aplikasi dan kembali ke login?", "Logout")) {
             if (dashboard != null) {
                 dashboard.hentikan(); // hentikan auto-refresh & jam
             }

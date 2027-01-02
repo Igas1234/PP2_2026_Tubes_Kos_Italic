@@ -168,8 +168,7 @@ lewat `setData(...)` lalu `repaint()`, menyesuaikan ukuran saat jendela di-resiz
 | `AreaChart`, `BarChart`, `DonutChart`, `StackedBarChart` | Grafik garis-area (dengan tooltip), batang, donat + legenda persen, dan batang bertumpuk. |
 | `DaftarAktivitas` | Daftar pembayaran dan keluhan terbaru. |
 | `SumberDataDashboard` | Interface sumber angka Dashboard (method-nya sama dengan `DashboardController`). |
-| `SumberDataContoh` | **Sementara**: angka contoh sesuai data uji, dipakai sampai `DashboardController` selesai. |
-| `SumberDataController` | Meneruskan ke `DashboardController` (baris pemanggilnya masih dikomentari sampai controller ada). |
+| `SumberDataController` | Implementasi `SumberDataDashboard`: meneruskan semua pemanggilan ke `DashboardController`. |
 
 ### `kos.util`: alat bantu
 | Kelas | Fungsi |
