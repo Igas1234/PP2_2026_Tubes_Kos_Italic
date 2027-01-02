@@ -18,6 +18,7 @@ import kos.model.Penghuni;
 import kos.model.Sewa;
 import kos.util.FormatAngka;
 import kos.util.Tema;
+import kos.view.komponen.BarAksiBaris;
 import kos.view.komponen.BarPencarian;
 import kos.view.komponen.DialogForm;
 import kos.view.komponen.DialogKonfirmasi;
@@ -47,7 +48,7 @@ public class SewaPanel extends HalamanDaftar<Sewa> {
     /** Petugas yang sedang login; id-nya dicatat di sewa. */
     private final transient Pengguna pengguna;
     private final JButton btnCheckIn = Tombol.utama("Check-in");
-    private final JButton btnCheckOut = Tombol.sekunder("Check-out");
+    private final JButton btnCheckOut = Tombol.bahaya("Check-out");
 
     private record IsiCombo(List<Penghuni> penghuni, List<Kamar> kamar) {
     }
@@ -66,16 +67,13 @@ public class SewaPanel extends HalamanDaftar<Sewa> {
                         Kolom.status("Status", 90, Sewa::getStatus,
                                 s -> s.isAktif() ? Tema.DASH_HIJAU : Tema.DASH_TEKS_REDUP)));
         this.pengguna = pengguna;
-        bar.tambahAksi(btnCheckOut);
-        bar.tambahAksi(btnCheckIn);
-        btnCheckOut.setEnabled(false);
-        btnCheckOut.setToolTipText("Pilih baris sewa yang masih aktif");
-        tabel.saatPilihanBerubah(() -> {
-            Sewa s = tabel.getTerpilih();
-            btnCheckOut.setEnabled(s != null && s.isAktif());
-        });
+        tambahAksiHeader(btnCheckIn);
+        tabel.setKunci(Sewa::getIdSewa);
+        pasangBarAksi(new BarAksiBaris<>(tabel, "melakukan check-out",
+                s -> s.getNamaPenghuni() + " - kamar " + s.getNomorKamar())
+                .tambah(btnCheckOut, s -> s.isAktif() ? null : "Sewa ini sudah selesai, tidak bisa check-out",
+                        this::tampilkanCheckOut));
         btnCheckIn.addActionListener(e -> bukaCheckIn());
-        btnCheckOut.addActionListener(e -> tampilkanCheckOut(tabel.getTerpilih()));
         muatUlang();
     }
 
@@ -152,9 +150,6 @@ public class SewaPanel extends HalamanDaftar<Sewa> {
     // ------------------------------------------------------------------
 
     private void tampilkanCheckOut(Sewa sewa) {
-        if (sewa == null || !sewa.isAktif()) {
-            return;
-        }
         InputTanggal tglSelesai = new InputTanggal(LocalDate.now());
         PanelForm form = new PanelForm()
                 .tambahBaris("Penghuni", new JLabel(sewa.getNamaPenghuni()))
@@ -162,9 +157,9 @@ public class SewaPanel extends HalamanDaftar<Sewa> {
                 .tambahBaris("Tanggal Mulai", new JLabel(InputTanggal.format(sewa.getTanggalMulai())))
                 .tambahBaris("Tanggal Selesai", tglSelesai);
 
-        DialogForm dialog = new DialogForm(this, "Check-out Penghuni", form, "Check-out", () -> {
+        DialogForm dialog = new DialogForm(this, "Check-out Penghuni", form, Tombol.bahaya("Check-out"), () -> {
             final LocalDate selesai = ambilTanggal(tglSelesai, "Tanggal selesai");
-            boolean yakin = DialogKonfirmasi.tanya(form, "Konfirmasi Check-out",
+            boolean yakin = DialogKonfirmasi.tanyaBahaya(form, "Konfirmasi Check-out",
                     "Check-out " + sewa.getNamaPenghuni() + " dari kamar " + sewa.getNomorKamar()
                             + " per " + InputTanggal.format(selesai) + "?\nCheck-out tidak bisa dibatalkan.",
                     "Check-out");

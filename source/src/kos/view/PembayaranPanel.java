@@ -57,7 +57,8 @@ public class PembayaranPanel extends HalamanDaftar<Pembayaran> {
         bar.tambahFilter("Dari:", tglDari);
         bar.tambahFilter("Sampai:", tglSampai);
         bar.tambahTombolCari("Cari");
-        bar.tambahAksi(btnBayar);
+        tambahAksiHeader(btnBayar);
+        tabel.setHanyaBaca(); // pembayaran tidak bisa diubah, jadi barisnya tidak punya aksi
         btnBayar.addActionListener(e -> bukaForm());
         muatUlang();
     }

@@ -12,6 +12,7 @@ import kos.controller.TipeKamarController;
 import kos.model.TipeKamar;
 import kos.util.FormatAngka;
 import kos.util.Tema;
+import kos.view.komponen.BarAksiBaris;
 import kos.view.komponen.BarPencarian;
 import kos.view.komponen.DialogForm;
 import kos.view.komponen.HalamanDaftar;
@@ -36,13 +37,12 @@ public class TipeKamarPanel extends HalamanDaftar<TipeKamar> {
                         Kolom.teks("Nama Tipe", 130, TipeKamar::getNamaTipe),
                         Kolom.kanan("Harga Bulanan", 130, t -> FormatAngka.rupiah(t.getHargaBulanan())),
                         Kolom.teks("Fasilitas", 340, TipeKamar::getFasilitas)));
-        bar.tambahAksi(btnUbah);
-        bar.tambahAksi(btnTambah);
-        btnUbah.setEnabled(false);
-        tabel.saatPilihanBerubah(() -> btnUbah.setEnabled(tabel.getTerpilih() != null));
-        tabel.saatKlikGanda(() -> tampilkanForm(tabel.getTerpilih()));
+        tambahAksiHeader(btnTambah);
+        tabel.setKunci(TipeKamar::getIdTipe);
+        pasangBarAksi(new BarAksiBaris<>(tabel, "mengubah tipe kamar",
+                t -> t.getNamaTipe() + " (" + FormatAngka.rupiah(t.getHargaBulanan()) + " per bulan)").tambah(btnUbah, this::tampilkanForm));
+        tabel.saatKlikGanda(btnUbah::doClick);
         btnTambah.addActionListener(e -> tampilkanForm(null));
-        btnUbah.addActionListener(e -> tampilkanForm(tabel.getTerpilih()));
         muatUlang();
     }
 

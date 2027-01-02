@@ -9,6 +9,7 @@ import javax.swing.JTextField;
 
 import kos.controller.PenghuniController;
 import kos.model.Penghuni;
+import kos.view.komponen.BarAksiBaris;
 import kos.view.komponen.BarPencarian;
 import kos.view.komponen.DialogForm;
 import kos.view.komponen.HalamanDaftar;
@@ -36,13 +37,12 @@ public class PenghuniPanel extends HalamanDaftar<Penghuni> {
                         Kolom.teks("Email", 175, Penghuni::getEmail),
                         Kolom.teks("Alamat Asal", 175, Penghuni::getAlamatAsal),
                         Kolom.tengah("Tanggal Daftar", 125, p -> InputTanggal.format(p.getTanggalDaftar()))));
-        bar.tambahAksi(btnUbah);
-        bar.tambahAksi(btnTambah);
-        btnUbah.setEnabled(false);
-        tabel.saatPilihanBerubah(() -> btnUbah.setEnabled(tabel.getTerpilih() != null));
-        tabel.saatKlikGanda(() -> tampilkanForm(tabel.getTerpilih()));
+        tambahAksiHeader(btnTambah);
+        tabel.setKunci(Penghuni::getIdPenghuni);
+        pasangBarAksi(new BarAksiBaris<>(tabel, "mengubah data penghuni",
+                p -> p.getNama() + " (NIK " + p.getNik() + ")").tambah(btnUbah, this::tampilkanForm));
+        tabel.saatKlikGanda(btnUbah::doClick);
         btnTambah.addActionListener(e -> tampilkanForm(null));
-        btnUbah.addActionListener(e -> tampilkanForm(tabel.getTerpilih()));
         muatUlang();
     }
 

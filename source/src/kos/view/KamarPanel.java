@@ -13,6 +13,7 @@ import kos.controller.TipeKamarController;
 import kos.model.Kamar;
 import kos.model.TipeKamar;
 import kos.util.Tema;
+import kos.view.komponen.BarAksiBaris;
 import kos.view.komponen.BarPencarian;
 import kos.view.komponen.DialogForm;
 import kos.view.komponen.HalamanDaftar;
@@ -42,13 +43,12 @@ public class KamarPanel extends HalamanDaftar<Kamar> {
                         Kolom.teks("Tipe", 200, Kamar::getNamaTipe),
                         Kolom.tengah("Lantai", 80, Kamar::getLantai),
                         Kolom.status("Status", 120, Kamar::getStatus, KamarPanel::warnaStatus)));
-        bar.tambahAksi(btnUbah);
-        bar.tambahAksi(btnTambah);
-        btnUbah.setEnabled(false);
-        tabel.saatPilihanBerubah(() -> btnUbah.setEnabled(tabel.getTerpilih() != null));
-        tabel.saatKlikGanda(() -> bukaForm(tabel.getTerpilih()));
+        tambahAksiHeader(btnTambah);
+        tabel.setKunci(Kamar::getIdKamar);
+        pasangBarAksi(new BarAksiBaris<>(tabel, "mengubah data kamar",
+                k -> "Kamar " + k.getNomorKamar() + " (" + k.getNamaTipe() + ", " + k.getStatus() + ")").tambah(btnUbah, this::bukaForm));
+        tabel.saatKlikGanda(btnUbah::doClick);
         btnTambah.addActionListener(e -> bukaForm(null));
-        btnUbah.addActionListener(e -> bukaForm(tabel.getTerpilih()));
         muatUlang();
     }
 

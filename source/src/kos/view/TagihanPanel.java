@@ -1,8 +1,6 @@
 package kos.view;
 
-import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Dimension;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.concurrent.Callable;
@@ -20,6 +18,7 @@ import kos.model.Tagihan;
 import kos.util.FormatAngka;
 import kos.util.Tema;
 import kos.view.grafik.PanelKartu;
+import kos.view.komponen.BarAksiBaris;
 import kos.view.komponen.BarPencarian;
 import kos.view.komponen.DialogForm;
 import kos.view.komponen.DialogKonfirmasi;
@@ -44,7 +43,7 @@ public class TagihanPanel extends HalamanDaftar<Tagihan> {
     private final InputPeriode filterPeriode = new InputPeriode(LocalDate.now(), true);
     private final JButton btnTerbitkan = Tombol.utama("Terbitkan");
     private final JButton btnTerbitkanSemua = Tombol.sekunder("Terbitkan Semua");
-    private final JButton btnDenda = Tombol.sekunder("Terapkan Denda");
+    private final JButton btnDenda = Tombol.bahaya("Terapkan Denda");
     private final TabelData<DetailTagihan> tabelRincian = new TabelData<>(List.of(
             Kolom.teks("Jenis", 100, DetailTagihan::getJenis),
             Kolom.teks("Keterangan", 300, DetailTagihan::getKeterangan),
@@ -70,8 +69,11 @@ public class TagihanPanel extends HalamanDaftar<Tagihan> {
         bar.tambahFilterStatus(SEMUA, Tagihan.STATUS_BELUM_LUNAS, Tagihan.STATUS_CICIL, Tagihan.STATUS_LUNAS);
         bar.tambahTombolCari("Cari");
         tambahAksiHeader(btnDenda, btnTerbitkanSemua, btnTerbitkan);
-        kartuRincian.setPreferredSize(new Dimension(60, 190));
-        add(kartuRincian, BorderLayout.SOUTH);
+        pasangRincian(kartuRincian);
+        tabelRincian.setHanyaBaca();
+        tabel.setKunci(Tagihan::getIdTagihan);
+        pasangBarAksi(new BarAksiBaris<>(tabel, "melihat rinciannya",
+                t -> t.getNoTagihan() + " - " + t.getNamaPenghuni() + " (kamar " + t.getNomorKamar() + ")"));
 
         filterPeriode.saatBerubah(this::muatUlang);
         tabel.saatPilihanBerubah(() -> muatRincian(tabel.getTerpilih()));
@@ -103,7 +105,7 @@ public class TagihanPanel extends HalamanDaftar<Tagihan> {
         final int nomor = ++permintaanRincian;
         if (tagihan == null) {
             kartuRincian.setKeterangan("");
-            tabelRincian.setPesan("Pilih tagihan untuk melihat rinciannya");
+            tabelRincian.setPesan("Pilih tagihan di atas untuk melihat rinciannya");
             return;
         }
         kartuRincian.setKeterangan(tagihan.getNoTagihan() + " - " + tagihan.getNamaPenghuni());
@@ -205,7 +207,7 @@ public class TagihanPanel extends HalamanDaftar<Tagihan> {
 
     private void terapkanDenda() {
         final LocalDate hariIni = LocalDate.now();
-        boolean yakin = DialogKonfirmasi.tanya(this, "Konfirmasi Terapkan Denda",
+        boolean yakin = DialogKonfirmasi.tanyaBahaya(this, "Konfirmasi Terapkan Denda",
                 "Tambahkan denda " + FormatAngka.rupiah(Dendaable.DENDA_TETAP) + " ke semua tagihan (semua periode)\n"
                         + "yang belum lunas dan lewat jatuh tempo per " + InputTanggal.format(hariIni) + "?\n"
                         + "Tagihan yang sudah kena denda dilewati. Denda tidak bisa dibatalkan.",

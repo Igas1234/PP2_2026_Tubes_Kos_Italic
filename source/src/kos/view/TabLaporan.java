@@ -31,6 +31,7 @@ import kos.view.komponen.Tombol;
 abstract class TabLaporan<T> extends JPanel implements BisaMuatUlang {
 
     private static final long serialVersionUID = 1L;
+    private static final String PETUNJUK_AWAL = "Klik Tampilkan dulu untuk memuat laporan";
 
     /** Pekerjaan pengambilan data + teks parameternya, misalnya "Periode: November 2026". */
     protected record Permintaan<T>(String parameter, Callable<List<T>> kerja) {
@@ -43,6 +44,8 @@ abstract class TabLaporan<T> extends JPanel implements BisaMuatUlang {
     private final transient List<Kolom<T>> kolom;
     private final TabelData<T> tabel;
     private final PanelKartu kartu;
+    /** Alasan Pratinjau dan Cetak nonaktif; disembunyikan jika laporan siap dicetak. */
+    private final JLabel lblPetunjuk = new JLabel(" ", SwingConstants.RIGHT);
     private final JLabel lblTotal = new JLabel(" ", SwingConstants.RIGHT);
     private final JButton btnPratinjau = Tombol.sekunder("Pratinjau");
     private final JButton btnCetak = Tombol.utama("Cetak");
@@ -67,7 +70,14 @@ abstract class TabLaporan<T> extends JPanel implements BisaMuatUlang {
         Tema.padding(lblTotal, 4, 0, 2, 12);
         JPanel isi = new JPanel(new BorderLayout(0, 8));
         isi.setOpaque(false);
-        isi.add(bar, BorderLayout.NORTH);
+        lblPetunjuk.setFont(Tema.FONT_BIASA);
+        lblPetunjuk.setForeground(Tema.DASH_ORANYE_TUA);
+        Tema.padding(lblPetunjuk, 2, 0, 0, 10);
+        JPanel atas = new JPanel(new BorderLayout());
+        atas.setOpaque(false);
+        atas.add(bar, BorderLayout.NORTH);
+        atas.add(lblPetunjuk, BorderLayout.SOUTH);
+        isi.add(atas, BorderLayout.NORTH);
         isi.add(tabel, BorderLayout.CENTER);
         isi.add(lblTotal, BorderLayout.SOUTH);
         kartu = new PanelKartu(judul, isi);
@@ -78,7 +88,8 @@ abstract class TabLaporan<T> extends JPanel implements BisaMuatUlang {
         bar.saatCari(this::muatUlang);
         btnPratinjau.addActionListener(e -> pratinjau());
         btnCetak.addActionListener(e -> cetak());
-        setData(List.of(), "");
+        tabel.setHanyaBaca();
+        setData(List.of(), "", PETUNJUK_AWAL);
     }
 
     /** Dipanggil di EDT: membaca filter. Boleh melempar IllegalArgumentException jika isinya salah. */
@@ -99,23 +110,26 @@ abstract class TabLaporan<T> extends JPanel implements BisaMuatUlang {
         kartu.setKeterangan("Memuat data...");
         TugasLatar.jalankan(minta.kerja(), data -> {
             if (nomor == nomorPermintaan) {
-                setData(data, minta.parameter());
+                setData(data, minta.parameter(), "Tidak ada data untuk dicetak. Ganti filter, lalu klik Tampilkan");
                 tabel.setData(data);
             }
         }, ex -> {
             if (nomor == nomorPermintaan) {
-                setData(List.of(), "Gagal memuat data");
+                setData(List.of(), "Gagal memuat data", PETUNJUK_AWAL);
                 tabel.setPesan("Gagal memuat data");
                 Pesan.kesalahan(this, ex);
             }
         });
     }
 
-    private void setData(List<T> data, String parameter) {
+    /** @param petunjukKosong teks di bawah tombol jika {@code data} kosong */
+    private void setData(List<T> data, String parameter, String petunjukKosong) {
         dataTampil = data;
         parameterTampil = parameter;
         kartu.setKeterangan(parameter);
         lblTotal.setText(labelTotal + ": " + FormatAngka.rupiah(hitungTotal(data)));
+        lblPetunjuk.setText(petunjukKosong);
+        lblPetunjuk.setVisible(data.isEmpty());
         btnPratinjau.setEnabled(!data.isEmpty());
         btnCetak.setEnabled(!data.isEmpty());
     }
