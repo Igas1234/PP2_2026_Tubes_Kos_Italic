@@ -7,6 +7,7 @@ import java.util.concurrent.ExecutionException;
 import javax.swing.JOptionPane;
 
 import kos.controller.ValidasiException;
+import kos.view.komponen.DialogKonfirmasi;
 
 /** Helper untuk menampilkan pesan/kesalahan secara seragam di semua form. */
 public final class Pesan {
@@ -15,11 +16,11 @@ public final class Pesan {
     }
 
     public static void info(Component induk, String pesan) {
-        JOptionPane.showMessageDialog(induk, pesan, "Informasi", JOptionPane.INFORMATION_MESSAGE);
+        DialogKonfirmasi.pesan(induk, "Informasi", pesan, JOptionPane.INFORMATION_MESSAGE);
     }
 
     public static void peringatan(Component induk, String pesan) {
-        JOptionPane.showMessageDialog(induk, pesan, "Peringatan", JOptionPane.WARNING_MESSAGE);
+        DialogKonfirmasi.pesan(induk, "Peringatan", pesan, JOptionPane.WARNING_MESSAGE);
     }
 
     /**
@@ -29,13 +30,13 @@ public final class Pesan {
     public static void kesalahan(Component induk, Throwable t) {
         Throwable asli = (t instanceof ExecutionException && t.getCause() != null) ? t.getCause() : t;
         if (asli instanceof ValidasiException || asli instanceof IllegalArgumentException) {
-            JOptionPane.showMessageDialog(induk, asli.getMessage(), "Periksa Input", JOptionPane.WARNING_MESSAGE);
+            DialogKonfirmasi.pesan(induk, "Periksa Input", asli.getMessage(), JOptionPane.WARNING_MESSAGE);
         } else if (asli instanceof SQLException) {
-            JOptionPane.showMessageDialog(induk, asli.getMessage(), "Kesalahan Database", JOptionPane.ERROR_MESSAGE);
+            DialogKonfirmasi.pesan(induk, "Kesalahan Database", asli.getMessage(), JOptionPane.ERROR_MESSAGE);
         } else {
             asli.printStackTrace();
-            JOptionPane.showMessageDialog(induk, "Terjadi kesalahan tak terduga:\n" + asli,
-                    "Kesalahan", JOptionPane.ERROR_MESSAGE);
+            DialogKonfirmasi.pesan(induk, "Kesalahan", "Terjadi kesalahan tak terduga:\n" + asli,
+                    JOptionPane.ERROR_MESSAGE);
         }
     }
 }

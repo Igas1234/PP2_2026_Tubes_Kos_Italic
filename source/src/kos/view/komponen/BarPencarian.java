@@ -13,7 +13,7 @@ import javax.swing.JTextField;
 import kos.util.Tema;
 
 /**
- * Baris di atas tabel: filter (kata kunci + status) di kiri, tombol aksi di kanan.
+ * Baris di atas tabel: filter (kata kunci + status) di kiri, tombol untuk seluruh isi tabel di kanan.
  * Bagian filter opsional, karena tidak semua halaman punya pencarian.
  */
 public class BarPencarian extends JPanel {

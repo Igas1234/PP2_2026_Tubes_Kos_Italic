@@ -29,6 +29,14 @@ public final class Tema {
     public static final Color SIDEBAR_HOVER = new Color(0x2F4440);
     public static final Color BAHAYA = new Color(0xC0392B);
 
+    // Tombol, baris tabel, dan bar aksi (kos.view.komponen)
+    public static final Color PRIMER_MUDA = new Color(0xE3F3EC);   // hover tombol sekunder, latar bar saat ada pilihan
+    public static final Color PRIMER_GARIS = new Color(0xA9D5C5);  // garis tepi bar saat ada pilihan
+    public static final Color BAHAYA_MUDA = new Color(0xFCEBE9);   // hover tombol bahaya
+    public static final Color BARIS_HOVER = new Color(0xEFF8F4);   // baris tabel yang dilewati kursor
+    public static final Color TOMBOL_MATI_LATAR = new Color(0xE5E7EB);
+    public static final Color TOMBOL_MATI_TEKS = new Color(0x9CA3AF);
+
     public static final String NAMA_FONT = "Segoe UI";
     public static final Font FONT_BIASA = new Font(NAMA_FONT, Font.PLAIN, 13);
     public static final Font FONT_TEBAL = new Font(NAMA_FONT, Font.BOLD, 13);
@@ -51,11 +59,9 @@ public final class Tema {
     public static final Color DASH_AKSEN = PRIMER;
     public static final Color DASH_HIJAU = new Color(0x16A34A);        // terisi, lunas, selesai
     public static final Color DASH_ORANYE = new Color(0xD97706);       // cicil, perbaikan, peringatan
+    public static final Color DASH_ORANYE_TUA = new Color(0x9A4D00);   // teks peringatan di latar berwarna
     public static final Color DASH_MERAH = new Color(0xDC2626);        // tunggakan, belum lunas, keluhan baru
     public static final Color DASH_BIRU = new Color(0x2563EB);         // informasi
-    public static final Color DASH_BADGE_LATAR = new Color(0xFEF3C7);  // badge "DATA CONTOH"
-    public static final Color DASH_BADGE_GARIS = new Color(0xFCD34D);
-    public static final Color DASH_BADGE_TEKS = new Color(0x92400E);
     /** Radius sudut kartu (px). */
     public static final int DASH_RADIUS = 12;
 
@@ -85,15 +91,6 @@ public final class Tema {
         UIManager.put("nimbusFocus", AKSEN);
         UIManager.put("nimbusSelectionBackground", PRIMER);
         UIManager.put("defaultFont", FONT_BIASA);
-    }
-
-    /** Tombol aksi utama (warna primer, teks putih). */
-    public static void gayaTombolUtama(JButton tombol) {
-        tombol.setFont(FONT_TEBAL);
-        tombol.setBackground(PRIMER);
-        tombol.setForeground(PUTIH);
-        tombol.setFocusPainted(false);
-        tombol.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
     }
 
     /** Tombol menu di sidebar: datar, rata kiri, berubah warna saat dipilih. */

@@ -5,7 +5,6 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
-import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
@@ -44,8 +43,9 @@ import kos.view.grafik.KartuAngka;
 import kos.view.grafik.KomponenGrafik;
 import kos.view.grafik.PanelKartu;
 import kos.view.grafik.StackedBarChart;
-import kos.view.grafik.SumberDataContoh;
+import kos.view.grafik.SumberDataController;
 import kos.view.grafik.SumberDataDashboard;
+import kos.view.komponen.Tombol;
 
 /**
  * Halaman Dashboard: kartu-kartu putih berisi jam, angka ringkas, dan grafik.
@@ -53,7 +53,7 @@ import kos.view.grafik.SumberDataDashboard;
  * Alur data: tombol/timer -> {@link #muatData(boolean)} -> SwingWorker memanggil
  * {@link SumberDataDashboard} di thread latar -> hasilnya (satu objek
  * {@link DataDashboard}) diterapkan ke semua grafik di EDT lewat done().
- * Tidak ada SQL di sini; data asli nanti datang dari DashboardController.
+ * Tidak ada SQL di sini; datanya datang dari DashboardController.
  */
 public class DashboardPanel extends JPanel {
 
@@ -68,16 +68,14 @@ public class DashboardPanel extends JPanel {
     private static final DateTimeFormatter FORMAT_BULAN =
             DateTimeFormatter.ofPattern("MMMM yyyy", FormatAngka.INDONESIA);
 
-    // SEMENTARA: ganti baris ini menjadi  new SumberDataController()  setelah
-    // DashboardController (Danny) selesai. Hanya baris ini yang perlu diubah di halaman ini.
-    private final SumberDataDashboard sumber = new SumberDataContoh();
+    private final SumberDataDashboard sumber = new SumberDataController();
 
     private final Timer timerRefresh = new Timer(JEDA_REFRESH_MS, e -> muatData(false));
     private boolean sedangMemuat;
     private boolean pernahBerhasil;
 
     // Komponen header
-    private final JButton btnMuatUlang = new JButton("Muat Ulang");
+    private final JButton btnMuatUlang = Tombol.sekunder("Muat Ulang");
     private final JLabel lblStatus = new JLabel("Memuat data...");
 
     // Komponen grafik
@@ -175,28 +173,15 @@ public class DashboardPanel extends JPanel {
         kiri.add(Tema.labelJudul("Dashboard"), BorderLayout.NORTH);
         kiri.add(sub, BorderLayout.SOUTH);
 
-        // Kanan: badge data contoh, status pembaruan, tombol Muat Ulang.
+        // Kanan: status pembaruan, tombol Muat Ulang.
         JPanel kanan = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 8));
         kanan.setOpaque(false);
-        if (sumber.isDataContoh()) {
-            JLabel contoh = new JLabel("DATA CONTOH");
-            contoh.setFont(Tema.FONT_DASH_KECIL.deriveFont(Font.BOLD));
-            contoh.setOpaque(true);
-            contoh.setBackground(Tema.DASH_BADGE_LATAR);
-            contoh.setForeground(Tema.DASH_BADGE_TEKS);
-            contoh.setBorder(BorderFactory.createCompoundBorder(
-                    BorderFactory.createLineBorder(Tema.DASH_BADGE_GARIS),
-                    BorderFactory.createEmptyBorder(2, 8, 2, 8)));
-            contoh.setToolTipText("Angka masih contoh; menunggu DashboardController dari backend.");
-            kanan.add(contoh);
-        }
         lblStatus.setFont(Tema.FONT_DASH_KECIL.deriveFont(12f));
         lblStatus.setForeground(Tema.DASH_TEKS_REDUP);
         // Lebar tetap supaya teks status tidak terpotong saat berganti isi.
         lblStatus.setPreferredSize(new Dimension(
                 lblStatus.getFontMetrics(lblStatus.getFont()).stringWidth("Gagal memuat data  ") + 4,
                 lblStatus.getFontMetrics(lblStatus.getFont()).getHeight()));
-        Tema.gayaTombolUtama(btnMuatUlang);
         btnMuatUlang.setToolTipText("Muat ulang data (otomatis setiap 60 detik)");
         kanan.add(lblStatus);
         kanan.add(btnMuatUlang);

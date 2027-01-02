@@ -20,6 +20,7 @@ import javax.swing.WindowConstants;
 import kos.controller.AuthController;
 import kos.model.Pengguna;
 import kos.util.Tema;
+import kos.view.komponen.Tombol;
 
 /**
  * Form login. View ini TIDAK berisi SQL dan TIDAK memanggil DAO; semua
@@ -35,7 +36,7 @@ public class LoginForm extends JFrame {
 
     private final JTextField txtUsername = new JTextField(18);
     private final JPasswordField txtPassword = new JPasswordField(18);
-    private final JButton btnMasuk = new JButton("Masuk");
+    private final JButton btnMasuk = Tombol.utama("Masuk");
     private final JLabel lblStatus = new JLabel(" ");
 
     public LoginForm() {
@@ -73,16 +74,15 @@ public class LoginForm extends JFrame {
         gc.fill = GridBagConstraints.HORIZONTAL;
 
         gc.gridx = 0; gc.gridy = 0;
-        form.add(new JLabel("Username"), gc);
+        form.add(labelIsian("Username"), gc);
         gc.gridx = 1;
         form.add(txtUsername, gc);
 
         gc.gridx = 0; gc.gridy = 1;
-        form.add(new JLabel("Password"), gc);
+        form.add(labelIsian("Password"), gc);
         gc.gridx = 1;
         form.add(txtPassword, gc);
 
-        Tema.gayaTombolUtama(btnMasuk);
         btnMasuk.setPreferredSize(new Dimension(120, 34));
         gc.gridx = 1; gc.gridy = 2; gc.fill = GridBagConstraints.NONE; gc.anchor = GridBagConstraints.EAST;
         form.add(btnMasuk, gc);
@@ -147,5 +147,12 @@ public class LoginForm extends JFrame {
             lblStatus.setText(" ");
         }
         setCursor(proses ? Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR) : Cursor.getDefaultCursor());
+    }
+
+    /** Label dengan ruang cadangan di kanan, agar huruf terakhir tidak terpotong. */
+    private static JLabel labelIsian(String teks) {
+        JLabel lbl = new JLabel(teks);
+        Tema.padding(lbl, 0, 0, 0, 6);
+        return lbl;
     }
 }

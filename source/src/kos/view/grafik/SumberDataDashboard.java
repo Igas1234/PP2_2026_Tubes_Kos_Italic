@@ -11,14 +11,9 @@ import kos.model.Aktivitas;
 /**
  * Sumber angka untuk halaman Dashboard. Nama, parameter, dan tipe kembalian
  * SAMA PERSIS dengan method DashboardController di
- * dokumen/PERMINTAAN_BACKEND.md bagian 3.4, supaya beralih dari data contoh
- * ke data asli tidak mengubah halaman.
+ * dokumen/PERMINTAAN_BACKEND.md bagian 3.4, sehingga halaman tidak bergantung
+ * langsung pada controller. Implementasinya {@link SumberDataController}.
  *
- * Implementasi:
- * <ul>
- *   <li>{@link SumberDataContoh}: angka contoh (SEMENTARA).</li>
- *   <li>{@link SumberDataController}: memanggil DashboardController (data asli).</li>
- * </ul>
  * Semua method dipanggil dari thread latar (SwingWorker), bukan dari EDT.
  */
 public interface SumberDataDashboard {
@@ -56,9 +51,4 @@ public interface SumberDataDashboard {
 
     /** Pembayaran + keluhan terbaru, urut tanggal terbaru dulu, maksimal {@code batas} baris. */
     List<Aktivitas> aktivitasTerbaru(int batas) throws SQLException;
-
-    /** true jika angka yang diberikan hanya contoh (ditampilkan sebagai tanda di halaman). */
-    default boolean isDataContoh() {
-        return false;
-    }
 }

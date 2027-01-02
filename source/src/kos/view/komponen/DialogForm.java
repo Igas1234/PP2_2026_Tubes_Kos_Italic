@@ -47,9 +47,14 @@ public class DialogForm extends JDialog {
     private transient Object hasil;
 
     public DialogForm(Component induk, String judul, PanelForm form, String teksSimpan, PembacaForm pembaca) {
+        this(induk, judul, form, Tombol.utama(teksSimpan), pembaca);
+    }
+
+    /** @param btnSimpan tombol simpan dengan jenis lain, misalnya {@code Tombol.bahaya("Check-out")} */
+    public DialogForm(Component induk, String judul, PanelForm form, JButton btnSimpan, PembacaForm pembaca) {
         super(SwingUtilities.getWindowAncestor(induk), judul, Dialog.ModalityType.APPLICATION_MODAL);
         this.pembaca = pembaca;
-        this.btnSimpan = Tombol.utama(teksSimpan);
+        this.btnSimpan = btnSimpan;
 
         JPanel aksi = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         aksi.setOpaque(false);

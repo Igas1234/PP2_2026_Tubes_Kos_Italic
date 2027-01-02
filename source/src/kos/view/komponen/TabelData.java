@@ -3,6 +3,7 @@ package kos.view.komponen;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
@@ -10,13 +11,17 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.function.Function;
 
 import javax.swing.BorderFactory;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
+import javax.swing.SwingUtilities;
 import javax.swing.SwingConstants;
 import javax.swing.table.AbstractTableModel;
 import javax.swing.table.DefaultTableCellRenderer;
@@ -26,6 +31,8 @@ import kos.util.Tema;
 /**
  * Tabel read-only untuk daftar objek {@code T}. Kolom "No" dibuat otomatis, dan
  * jika tidak ada baris tampil pesan di tengah tabel ("Data tidak ditemukan").
+ * Bawaannya baris bisa dipilih (hover + kursor tangan); tabel yang barisnya tidak punya
+ * aksi memakai {@link #setHanyaBaca()} supaya tidak terlihat bisa diklik.
  */
 public class TabelData<T> extends JPanel {
 
@@ -35,6 +42,13 @@ public class TabelData<T> extends JPanel {
     private final transient List<Kolom<T>> kolom;
     private transient List<T> baris = List.of();
     private String pesan = "Memuat data...";
+    private final transient List<Runnable> pendengarPilihan = new ArrayList<>();
+    /** Identitas baris (misalnya id) untuk memilih kembali baris yang sama setelah dimuat ulang. */
+    private transient Function<T, Object> kunci;
+    private boolean hanyaBaca;
+    /** true selama isi diganti: pendengar cukup diberi tahu sekali, setelah pilihan dipulihkan. */
+    private boolean mengganti;
+    private int barisHover = -1;
     private final ModelTabel model = new ModelTabel();
     private final JTable tabel = new JTable(model) {
         private static final long serialVersionUID = 1L;
@@ -77,24 +91,91 @@ public class TabelData<T> extends JPanel {
             tabel.getColumnModel().getColumn(i + 1).setPreferredWidth(this.kolom.get(i).lebar());
         }
 
+        tabel.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting() && !mengganti) {
+                beriTahuPilihan();
+            }
+        });
+        MouseAdapter pelacak = new MouseAdapter() {
+            @Override
+            public void mouseMoved(MouseEvent e) {
+                setBarisHover(tabel.rowAtPoint(e.getPoint()));
+            }
+
+            @Override
+            public void mouseExited(MouseEvent e) {
+                setBarisHover(-1);
+            }
+        };
+        tabel.addMouseListener(pelacak);
+        tabel.addMouseMotionListener(pelacak);
+
         JScrollPane gulir = new JScrollPane(tabel);
         gulir.setBorder(BorderFactory.createLineBorder(Tema.DASH_GARIS_KARTU));
         gulir.getViewport().setBackground(Tema.DASH_KARTU);
         add(gulir, BorderLayout.CENTER);
     }
 
-    /** Mengganti seluruh isi tabel. Harus dipanggil di EDT. */
+    /** @param kunci nilai unik tiap baris, misalnya {@code Kamar::getIdKamar} */
+    public void setKunci(Function<T, Object> kunci) {
+        this.kunci = kunci;
+    }
+
+    /** Baris hanya untuk dibaca: tidak bisa dipilih, tanpa hover dan kursor tangan. */
+    public void setHanyaBaca() {
+        hanyaBaca = true;
+        tabel.setRowSelectionAllowed(false);
+        tabel.setFocusable(false);
+    }
+
+    /** Mengganti seluruh isi tabel; baris yang tadi terpilih dipilih lagi jika masih ada. Harus di EDT. */
     public void setData(List<T> data) {
-        baris = List.copyOf(data);
-        pesan = PESAN_KOSONG;
-        model.fireTableDataChanged();
+        ganti(data, PESAN_KOSONG);
     }
 
     /** Mengosongkan tabel dan menampilkan pesan lain, misalnya saat gagal memuat. */
     public void setPesan(String pesan) {
-        baris = List.of();
-        this.pesan = pesan;
-        model.fireTableDataChanged();
+        ganti(List.of(), pesan);
+    }
+
+    private void ganti(List<T> data, String pesanKosong) {
+        T lama = getTerpilih();
+        mengganti = true;
+        try {
+            baris = List.copyOf(data);
+            pesan = pesanKosong;
+            setBarisHover(-1);
+            model.fireTableDataChanged(); // JTable menghapus pilihannya di sini
+            if (lama != null && kunci != null) {
+                for (int i = 0; i < baris.size(); i++) {
+                    if (Objects.equals(kunci.apply(baris.get(i)), kunci.apply(lama))) {
+                        tabel.setRowSelectionInterval(i, i);
+                        tabel.scrollRectToVisible(tabel.getCellRect(i, 0, true));
+                        break;
+                    }
+                }
+            }
+        } finally {
+            mengganti = false;
+        }
+        beriTahuPilihan(); // juga saat barisnya sama, karena isinya (misalnya status) bisa berubah
+    }
+
+    public void batalPilih() {
+        tabel.clearSelection();
+    }
+
+    private void beriTahuPilihan() {
+        pendengarPilihan.forEach(Runnable::run);
+    }
+
+    private void setBarisHover(int b) {
+        int baru = hanyaBaca ? -1 : b;
+        if (baru != barisHover) {
+            barisHover = baru;
+            tabel.setCursor(baru < 0 ? null : Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            tabel.repaint();
+        }
     }
 
     /** Objek pada baris terpilih, atau null jika tidak ada. */
@@ -104,18 +185,14 @@ public class TabelData<T> extends JPanel {
     }
 
     public void saatPilihanBerubah(Runnable aksi) {
-        tabel.getSelectionModel().addListSelectionListener(e -> {
-            if (!e.getValueIsAdjusting()) {
-                aksi.run();
-            }
-        });
+        pendengarPilihan.add(aksi);
     }
 
     public void saatKlikGanda(Runnable aksi) {
         tabel.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
-                if (e.getClickCount() == 2 && tabel.rowAtPoint(e.getPoint()) >= 0) {
+                if (e.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(e) && tabel.rowAtPoint(e.getPoint()) >= 0) {
                     aksi.run();
                 }
             }
@@ -203,7 +280,7 @@ public class TabelData<T> extends JPanel {
             setHorizontalAlignment(perataan(k));
             setOpaque(true);
             setFont(berwarna ? Tema.FONT_TEBAL : Tema.FONT_BIASA);
-            setBackground(pilih ? Tema.PRIMER : Tema.DASH_KARTU);
+            setBackground(pilih ? Tema.PRIMER : b == barisHover ? Tema.BARIS_HOVER : Tema.DASH_KARTU);
             setForeground(pilih ? Tema.PUTIH : warna);
             setBorder(BorderFactory.createCompoundBorder(
                     BorderFactory.createMatteBorder(0, 0, 1, 0, Tema.DASH_GRID),

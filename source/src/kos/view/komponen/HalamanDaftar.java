@@ -1,6 +1,7 @@
 package kos.view.komponen;
 
 import java.awt.BorderLayout;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.util.List;
 import java.util.concurrent.Callable;
@@ -15,17 +16,21 @@ import kos.view.grafik.PanelKartu;
 
 /**
  * Kerangka halaman daftar: judul, kartu putih berisi {@link BarPencarian} dan
- * {@link TabelData}, serta pemuatan data lewat SwingWorker. Kelas turunan cukup
+ * {@link TabelData}, aksi umum di kanan atas, {@link BarAksiBaris} di bawah tabel, serta pemuatan data lewat SwingWorker. Kelas turunan cukup
  * menentukan kolom, filter, tombol, dan controller mana yang dipanggil.
  */
 public abstract class HalamanDaftar<T> extends JPanel implements BisaMuatUlang {
 
     private static final long serialVersionUID = 1L;
+    private static final int TINGGI_RINCIAN_MIN = 132;
+    private static final int TINGGI_RINCIAN_MAKS = 190;
 
     protected final BarPencarian bar;
     protected final TabelData<T> tabel;
     private final JPanel header = new JPanel(new BorderLayout(12, 0));
     private final PanelKartu kartu;
+    private final JPanel isi = new JPanel(new BorderLayout(0, 8));
+    private PanelKartu rincian;
     private final String satuan;
     /** Nomor permintaan terakhir; hasil permintaan yang lebih lama diabaikan. */
     private int permintaan;
@@ -50,7 +55,6 @@ public abstract class HalamanDaftar<T> extends JPanel implements BisaMuatUlang {
         kiri.add(sub, BorderLayout.SOUTH);
         header.add(kiri, BorderLayout.CENTER);
 
-        JPanel isi = new JPanel(new BorderLayout(0, 8));
         isi.setOpaque(false);
         isi.add(bar, BorderLayout.NORTH);
         isi.add(tabel, BorderLayout.CENTER);
@@ -67,7 +71,7 @@ public abstract class HalamanDaftar<T> extends JPanel implements BisaMuatUlang {
      */
     protected abstract Callable<List<T>> siapkanPencarian();
 
-    /** Tombol di kanan judul halaman, untuk halaman yang tombolnya tidak muat di samping filter. */
+    /** Aksi umum yang tidak butuh baris terpilih (Tambah, Check-in, ...): di kanan judul halaman. */
     protected final void tambahAksiHeader(JButton... tombol) {
         JPanel aksi = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 8));
         aksi.setOpaque(false);
@@ -75,6 +79,27 @@ public abstract class HalamanDaftar<T> extends JPanel implements BisaMuatUlang {
             aksi.add(t);
         }
         header.add(aksi, BorderLayout.EAST);
+    }
+
+    /** Aksi untuk baris terpilih: bar tepat di bawah tabel. */
+    protected final void pasangBarAksi(BarAksiBaris<T> barAksi) {
+        isi.add(barAksi, BorderLayout.SOUTH);
+    }
+
+    /** Kartu kedua di bawah daftar, berisi rincian baris terpilih. */
+    protected final void pasangRincian(PanelKartu kartuRincian) {
+        rincian = kartuRincian;
+        add(kartuRincian, BorderLayout.SOUTH);
+    }
+
+    /** Di jendela pendek kartu rincian ikut memendek, supaya daftar utama tetap menampilkan beberapa baris. */
+    @Override
+    public void doLayout() {
+        if (rincian != null) {
+            int tinggi = Math.max(TINGGI_RINCIAN_MIN, Math.min(TINGGI_RINCIAN_MAKS, getHeight() * 27 / 100));
+            rincian.setPreferredSize(new Dimension(60, tinggi));
+        }
+        super.doLayout();
     }
 
     /** Memuat data sesuai filter yang sedang terisi. Dipanggil di EDT. */

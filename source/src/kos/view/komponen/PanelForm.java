@@ -28,6 +28,7 @@ public class PanelForm extends JPanel {
         JLabel lbl = new JLabel(label);
         lbl.setFont(Tema.FONT_BIASA);
         lbl.setForeground(Tema.DASH_TEKS);
+        Tema.padding(lbl, 0, 0, 0, 4); // ruang cadangan agar huruf akhir tidak terpotong
         lbl.setLabelFor(input instanceof JScrollPane gulir && gulir.getViewport().getView() instanceof JTextArea area
                 ? area : input);
         GridBagConstraints gc = batas(0);
